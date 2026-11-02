@@ -113,6 +113,10 @@ const create = (win: BrowserWindow) => {
           target.paste()
         },
       }),
+      editMenu: () => ({
+        role: 'editMenu',
+        visible: props.isEditable,
+      }),
       copyLink: () => ({
         id: 'copyLink',
         label: tx('menu_copy_link_to_clipboard'),
@@ -135,6 +139,12 @@ const create = (win: BrowserWindow) => {
       defaultActions.cut(),
       defaultActions.copy(),
       defaultActions.paste(),
+      // Enable Writing Tools, etc.
+      // https://github.com/deltachat/deltachat-desktop/issues/6921.
+      // As of writing on Linux this is the common "Cut", "Paste", "Select All"
+      // editing menu, so maybe not too useful,
+      // and we already have those in the window's menu.
+      ...(process.platform === 'darwin' ? [defaultActions.editMenu()] : []),
       defaultActions.separator(),
       defaultActions.copyImage(),
       defaultActions.separator(),
@@ -149,7 +159,7 @@ const create = (win: BrowserWindow) => {
     if (menuTemplate.length > 0) {
       const menu = electron.Menu.buildFromTemplate(menuTemplate as MenuItem[])
 
-      menu.popup({ window: win })
+      menu.popup({ window: win, frame: props.frame ?? undefined })
     }
   }
 
