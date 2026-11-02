@@ -149,7 +149,7 @@ const create = (win: BrowserWindow) => {
     if (menuTemplate.length > 0) {
       const menu = electron.Menu.buildFromTemplate(menuTemplate as MenuItem[])
 
-      menu.popup({ window: win })
+      menu.popup({ window: win, frame: props.frame ?? undefined })
     }
   }
 
