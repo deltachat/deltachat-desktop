@@ -7,8 +7,8 @@ settings:
 catalogs:
   default:
     '@deltachat/calls-webapp':
-      specifier: 0.12.1-beta-debug
-      version: 0.12.1-beta-debug
+      specifier: ^1.0
+      version: 1.0.1
     '@deltachat/jsonrpc-client':
       specifier: 2.69.0
       version: 2.69.0
@@ -384,7 +384,7 @@ importers:
     dependencies:
       '@deltachat/calls-webapp':
         specifier: 'catalog:'
-        version: 0.12.1-beta-debug
+        version: 1.0.1
       '@deltachat/jsonrpc-client':
         specifier: 'catalog:'
         version: 2.69.0(ws@8.21.0)
@@ -562,8 +562,8 @@ packages:
     resolution: {integrity: sha512-IchNf6dN4tHoMFIn/7OE8LWZ19Y6q/67Bmf6vnGREv8RSbBVb9LPJxEcnwrcwX6ixSvaiGoomAUvu4YSxXrVgw==}
     engines: {node: '>=12'}
 
-  '@deltachat/calls-webapp@0.12.1-beta-debug':
-    resolution: {integrity: sha512-24ceQrtW3Jf7oCTrlAPY5h/pLoIybxiz/UgoiHn4sNjgIDYbhhp71zbdeQRCOS4oOmPrJoZftvB4lhpZurX9CQ==}
+  '@deltachat/calls-webapp@1.0.1':
+    resolution: {integrity: sha512-pG3/PqUPGIBglg+W77KAS6EHM20U8om8B/48IcnK4J2CgRJxQdPOOupFJcuisD+rITz87DO/T8Jwy3dicRnclw==}
 
   '@deltachat/jsonrpc-client@2.69.0':
     resolution: {integrity: sha512-2BjTLFPrY+XTGCvlBxbtT+eKYjMz2tQMpX8CpNn6x+Vp9w7ClCoj/rHa+3s1Ox03OMuGEgfL9BmHuAIplzq0Kw==}
@@ -3298,8 +3298,13 @@ packages:
     engines: {node: '>=14.0.0'}
     hasBin: true
 
-  preact@10.28.3:
-    resolution: {integrity: sha512-tCmoRkPQLpBeWzpmbhryairGnhW9tKV6c6gr/w+RhoRoKEJwsjzipwp//1oCpGPOchvSLaAPlpcJi9MwMmoPyA==}
+  preact@11.2.0:
+    resolution: {integrity: sha512-/HfHI/7N84e6GrWBJ3J280z3mLaRJiDcSvj/A+y/4AbLnND/1UlGHe1sR6oYuTGwId0nP7dqDU9OnLxMPZ7xBg==}
+    peerDependencies:
+      preact-render-to-string: '>=6.7.0'
+    peerDependenciesMeta:
+      preact-render-to-string:
+        optional: true
 
   prelude-ls@1.2.1:
     resolution: {integrity: sha512-vkcDPrRZo1QZLbn5RLGPpg/WmIQ65qoWWhcGKf/b5eplkkarX0m9z8ppCat4mlOqUsWpyNuYgO3VRyrYHSzX5g==}
@@ -4298,9 +4303,11 @@ snapshots:
     dependencies:
       '@jridgewell/trace-mapping': 0.3.9
 
-  '@deltachat/calls-webapp@0.12.1-beta-debug':
+  '@deltachat/calls-webapp@1.0.1':
     dependencies:
-      preact: 10.28.3
+      preact: 11.2.0
+    transitivePeerDependencies:
+      - preact-render-to-string
 
   '@deltachat/jsonrpc-client@2.69.0(ws@8.21.0)':
     dependencies:
@@ -7247,7 +7254,7 @@ snapshots:
       commander: 9.5.0
     optional: true
 
-  preact@10.28.3: {}
+  preact@11.2.0: {}
 
   prelude-ls@1.2.1: {}
 
