@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+<a id="2_69_2"></a>
+## [2.69.2] - 2026-12-01
+
+This release is only published in the macOS App Store.
+
+### Fixed
+
+- macOS App Store: add the missing audio input permission
+
 <a id="2_69_1"></a>
 ## [2.69.1] - 2026-11-18
 
@@ -4431,7 +4440,8 @@ This section is only relevant to contributors.
 **Historical Note 2** We removed the older changelog, you can look at the git history to get it. (version numbers made hallmark crazy)
 
 
-[unreleased]: https://github.com/deltachat/deltachat-desktop/compare/v2.69.1...HEAD
+[unreleased]: https://github.com/deltachat/deltachat-desktop/compare/v2.69.2...HEAD
+[2.69.2]: https://github.com/deltachat/deltachat-desktop/compare/v2.69.1...v2.69.2
 [2.69.1]: https://github.com/deltachat/deltachat-desktop/compare/v2.69.0...v2.69.1
 [2.69.0]: https://github.com/deltachat/deltachat-desktop/compare/v2.65.0...v2.69.0
 [2.65.0]: https://github.com/deltachat/deltachat-desktop/compare/v2.62.0...v2.65.0
