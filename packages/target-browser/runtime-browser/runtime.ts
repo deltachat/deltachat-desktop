@@ -153,6 +153,7 @@ class BrowserRuntime implements Runtime {
   onResumeFromSleep: (() => void) | undefined
   onOpenQrUrl: ((url: string) => void) | undefined
   onToggleNotifications: (() => void) | undefined
+  onBeforeQuit: (() => Promise<void>) | undefined
 
   // #endregion
 

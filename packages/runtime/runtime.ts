@@ -224,6 +224,11 @@ export interface Runtime {
     | undefined
   onResumeFromSleep: (() => void) | undefined
   onToggleNotifications: (() => void) | undefined
+  /**
+   * Called by the host before it quits the app, e.g. to save drafts.
+   * The host waits for the returned promise, but only for a limited time.
+   */
+  onBeforeQuit: (() => Promise<void>) | undefined
 
   checkMediaAccess: (mediaType: MediaType) => Promise<MediaAccessStatus>
 

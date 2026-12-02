@@ -158,6 +158,7 @@ class ElectronRuntime implements Runtime {
   onThemeUpdate: (() => void) | undefined
   onChooseLanguage: ((locale: string) => Promise<void>) | undefined
   onToggleNotifications: (() => void) | undefined
+  onBeforeQuit: (() => Promise<void>) | undefined
   emitUIFullyReady(): void {
     ipcBackend.send('frontendReady')
   }
@@ -470,6 +471,14 @@ class ElectronRuntime implements Runtime {
       ) => this.onWebxdcSendToChat?.(file, text, account)
     )
     ipcBackend.on('onResumeFromSleep', () => this.onResumeFromSleep?.())
+    ipcBackend.on('before-quit', async () => {
+      try {
+        await this.onBeforeQuit?.()
+      } catch (error) {
+        this.log.error('onBeforeQuit failed', error)
+      }
+      ipcBackend.send('before-quit-done')
+    })
 
     document.body.addEventListener('drop', async e => {
       // react does sth. to the even, so that it gets circular references, so we can not simply log it because our logging system uses JSON.stringify and that throws an error with circular references

@@ -20,6 +20,10 @@ import useTranslationFunction from '../useTranslationFunction'
 import { runtime } from '@deltachat-desktop/runtime-interface'
 import useConfirmationDialog from '../dialog/useConfirmationDialog'
 import useAlertDialog from '../dialog/useAlertDialog'
+import {
+  registerBeforeQuitHandler,
+  registerPendingSave,
+} from '../../system-integration/before-quit'
 
 const log = getLogger('renderer/composer')
 
@@ -235,15 +239,20 @@ export function useDraft(
   )
   const debouncedSaveAndRefetchDraft = useMemo(
     () =>
-      // IDK what ESLint is warning about here.
-      // We're basically making a callback and nothing more.
+      // ESlint false positives: the rule treats functions that capture a ref
+      // (here via `setDraftState`) as ref values, but they are only
+      // created and compared here, not called during render.
       // eslint-disable-next-line react-hooks/refs
       saveAndRefetchDraft == null
         ? null
         : // Maybe we could also specify `maxWait` option,
           // but only Lodash's `debounce` supports it.
           // eslint-disable-next-line react-hooks/refs
-          debounce(saveAndRefetchDraft, 15_000),
+          debounce((newDraftState: DraftObject) => {
+            registerPendingSave(saveAndRefetchDraft(newDraftState)).catch(
+              error => log.error('failed to save draft', error)
+            )
+          }, 15_000),
     [saveAndRefetchDraft]
   )
   // Flush the draft to backend when ~~switching chats~~ unmounting.
@@ -254,9 +263,17 @@ export function useDraft(
       debouncedSaveAndRefetchDraft?.flush()
     }
   }, [accountId, chatId, debouncedSaveAndRefetchDraft])
+  useEffect(() => {
+    if (debouncedSaveAndRefetchDraft == null) {
+      return
+    }
+    // The started save registers itself via `registerPendingSave`,
+    // and quitting waits for it.
+    return registerBeforeQuitHandler(() => {
+      debouncedSaveAndRefetchDraft.flush()
+    })
+  }, [debouncedSaveAndRefetchDraft])
   // Flush when alt-tabbing and stuff.
-  // This should also work for when quitting the app,
-  // but it doesn't manage to finish in time, unfortunately.
   useEffect(() => {
     if (debouncedSaveAndRefetchDraft == null) {
       return
@@ -270,9 +287,7 @@ export function useDraft(
     return () => document.removeEventListener('visibilitychange', flushIfHidden)
   }, [debouncedSaveAndRefetchDraft])
   // TODO also flush when unfocusing the element?
-  // For example, to cover the case where the user goes to quit the app
-  // (though this will not cover `Ctrl + Q` shortcut),
-  // or to turn off the machine.
+  // For example, to cover the case where the user turns off the machine.
 
   const setAndDebouncedSaveAndRefetchDraft = useMemo(
     () =>
@@ -349,7 +364,7 @@ export function useDraft(
         fileMime: null,
       }))
       debouncedSaveAndRefetchDraft?.clear()
-      return saveAndRefetchDraft(newDraftState)
+      return registerPendingSave(saveAndRefetchDraft(newDraftState))
     },
     [setDraftState, saveAndRefetchDraft, debouncedSaveAndRefetchDraft]
   )
@@ -627,7 +642,7 @@ export function useDraft(
       // to the Core.
       setDraftState(() => newDraftState)
       debouncedSaveAndRefetchDraft?.clear()
-      await saveAndRefetchDraft(newDraftState)
+      await registerPendingSave(saveAndRefetchDraft(newDraftState))
     })().finally(() => {
       if (setDraftRequest.file?.deleteTempFileWhenDone) {
         runtime.removeTempFile(setDraftRequest.file.path)

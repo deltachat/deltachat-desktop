@@ -344,6 +344,30 @@ export function send(channel: string, ...args: any[]) {
   }
 }
 
+/**
+ * Lets the renderer finish pending work (e.g. saving drafts) before quitting.
+ * Resolves when the renderer reports it is done, or after `timeoutMs`.
+ */
+export function prepareRendererForQuit(timeoutMs: number): Promise<void> {
+  if (!window || window.isDestroyed() || rendererGone) {
+    return Promise.resolve()
+  }
+  const ipc = window.webContents.ipc
+  return new Promise(resolve => {
+    const done = () => {
+      clearTimeout(timeout)
+      ipc.removeListener('before-quit-done', done)
+      resolve()
+    }
+    const timeout = setTimeout(() => {
+      log.warn('renderer did not finish its before-quit work in time')
+      done()
+    }, timeoutMs)
+    ipc.on('before-quit-done', done)
+    send('before-quit')
+  })
+}
+
 export function show() {
   window?.show()
 }
