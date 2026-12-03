@@ -1,10 +1,13 @@
 import React from 'react'
+import classNames from 'classnames'
 
 import AlternativeSetupsDialog from './AlternativeSetupsDialog'
 import Button from '../../Button'
+import Icon from '../../Icon'
 import useDialog from '../../../hooks/dialog/useDialog'
 import useTranslationFunction from '../../../hooks/useTranslationFunction'
 import { DialogBody, DialogContent, DialogHeader } from '../../Dialog'
+import { useLanguageSelection } from '../../LanguageSelector/useLanguageSelection'
 
 import styles from './styles.module.scss'
 
@@ -25,6 +28,9 @@ type Props = {
 export default function OnboardingScreen(props: Props) {
   const tx = useTranslationFunction()
   const { openDialog } = useDialog()
+  // everything shown here uses the i18n context,
+  // so no reload is needed for a new language
+  const languageSelection = useLanguageSelection({ reload: false })
 
   const onAlreadyHaveAccount = () => {
     openDialog(AlternativeSetupsDialog, {
@@ -75,6 +81,25 @@ export default function OnboardingScreen(props: Props) {
               >
                 {tx('onboarding_alternative_logins')}
               </Button>
+              {/* only show language selector here on first onboarding */}
+              {!props.hasConfiguredAccounts && languageSelection && (
+                <Button
+                  className={classNames(
+                    styles.welcomeScreenButton,
+                    styles.welcomeScreenLanguageButton
+                  )}
+                  styling='borderless'
+                  onClick={languageSelection.openLanguageDialog}
+                >
+                  {`${tx('pref_language')}: ${languageSelection.currentLanguageName}`}
+                  <Icon
+                    icon='chevron-right'
+                    coloring='currentColor'
+                    size={16}
+                    className={styles.languageChevron}
+                  />
+                </Button>
+              )}
             </div>
             <br /> {/* space after buttons */}
           </form>

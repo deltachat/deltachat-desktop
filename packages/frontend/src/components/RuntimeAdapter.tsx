@@ -13,7 +13,7 @@ import { saveLastChatId } from '../backend/chat'
 import useChat from '../hooks/chat/useChat'
 import { DesktopSettingsStoreInstance } from '../stores/settings'
 import { SCAN_CONTEXT_TYPE } from '../hooks/useProcessQr'
-import { useReloadAfterLanguageChange } from './Settings/reloadAfterLanguageChange'
+import { useReloadAfterLanguageChange } from './LanguageSelector/reloadAfterLanguageChange'
 
 type Props = {
   accountId?: number

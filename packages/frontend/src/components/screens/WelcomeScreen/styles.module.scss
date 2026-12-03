@@ -52,6 +52,18 @@
   width: 100%;
 }
 
+.welcomeScreenLanguageButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.languageChevron {
+  /* the icon set has no downward chevron */
+  transform: rotate(90deg);
+}
+
 .instantOnboardingAgreement {
   display: flex;
   justify-content: flex-start;

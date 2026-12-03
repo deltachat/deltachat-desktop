@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 
 import { ThemeManager } from '../../ThemeManager'
 import { runtime } from '@deltachat-desktop/runtime-interface'
@@ -25,13 +25,7 @@ import Callout from '../Callout'
 import { mouseEventToPosition } from '../../utils/mouseEventToPosition'
 import { getBackgroundImageStyle } from '../message/MessageListAndComposer'
 import { IMAGE_EXTENSIONS } from '@deltachat-desktop/shared/constants'
-import {
-  parseLanguageList,
-  RawLanguageList,
-} from '@deltachat-desktop/shared/languages'
-import rawLanguageList from '../../../../../_locales/_languages.json'
-import { languageChangedInSettings } from './reloadAfterLanguageChange'
-import { I18nContext } from '../../contexts/I18nContext'
+import { useLanguageSelection } from '../LanguageSelector/useLanguageSelection'
 
 const log = getLogger('renderer/settings/appearance')
 
@@ -118,8 +112,7 @@ export default function Appearance({
       >
         {tx('pref_theme')}
       </SettingsSelector>
-      {/* the browser target can't switch the language at runtime */}
-      {!isBrowser && <SettingsLanguage desktopSettings={desktopSettings} />}
+      <SettingsLanguage />
       <SettingsHeading>{tx('pref_background')}</SettingsHeading>
       <DialogContent>
         <BackgroundSelector
@@ -349,77 +342,14 @@ async function setThemeFunction(address: string) {
   }
 }
 
-const languages = parseLanguageList(rawLanguageList as RawLanguageList)
-
-const SYSTEM_DEFAULT_LANGUAGE = 'system'
-
-function SettingsLanguage({
-  desktopSettings,
-}: {
-  desktopSettings: DesktopSettingsType
-}) {
+function SettingsLanguage() {
   const tx = useTranslationFunction()
-  const { chooseLanguage } = useContext(I18nContext)
-  const { openDialog } = useDialog()
-  // Tauri has no notion of "system default", it always stores a locale
-  const offerSystemDefault = runtime.getRuntimeInfo().target !== 'tauri'
-  const useSystemDefault = offerSystemDefault && desktopSettings.locale == null
-  const currentLocale = window.localeData.locale
-
-  const currentValue = useSystemDefault
-    ? tx('pref_system_default')
-    : (languages.find(({ locale }) => locale === currentLocale)?.name ??
-      currentLocale)
-
-  const onSave = async (selected: string) => {
-    if (selected === SYSTEM_DEFAULT_LANGUAGE) {
-      if (useSystemDefault) return
-      await runtime.setDesktopSetting('locale', undefined)
-      DesktopSettingsStoreInstance.reducer.set('locale', null)
-      await chooseLanguage(navigator.language.split('-')[0] || 'en')
-    } else {
-      if (!useSystemDefault && selected === currentLocale) return
-      await runtime.setDesktopSetting('locale', selected)
-      DesktopSettingsStoreInstance.reducer.set('locale', selected)
-      await chooseLanguage(selected)
-    }
-    // compare the locale that was actually loaded,
-    // which can differ from the requested one, e.g. when it falls back to `en`
-    languageChangedInSettings(currentLocale, window.localeData.locale)
-  }
-
-  const onOpenSelectLanguageDialog = () => {
-    const values: SelectDialogOption[] = [
-      ...(offerSystemDefault
-        ? [
-            [
-              SYSTEM_DEFAULT_LANGUAGE,
-              tx('pref_system_default'),
-            ] as SelectDialogOption,
-          ]
-        : []),
-      ...languages.map(
-        ({ locale, name }) => [locale, name] as SelectDialogOption
-      ),
-    ]
-    openDialog(SmallSelectDialog, {
-      values,
-      initialSelectedValue: useSystemDefault
-        ? SYSTEM_DEFAULT_LANGUAGE
-        : currentLocale,
-      title: tx('pref_language'),
-      onSave: selected => {
-        onSave(selected).catch(error =>
-          log.error('failed to change language', error)
-        )
-      },
-    })
-  }
-
+  const languageSelection = useLanguageSelection()
+  if (!languageSelection) return null
   return (
     <SettingsSelector
-      onClick={onOpenSelectLanguageDialog}
-      currentValue={currentValue}
+      onClick={languageSelection.openLanguageDialog}
+      currentValue={languageSelection.currentValue}
     >
       {tx('pref_language')}
     </SettingsSelector>
