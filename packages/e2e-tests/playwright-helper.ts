@@ -330,6 +330,7 @@ export async function createNewProfile(
   const address = await readFirstTransportAddress(page)
   await page.getByTestId('transports-settings-close').click()
   await page.getByTestId('settings-advanced-close').click()
+  await page.getByRole('button', { name: 'Close' }).click()
 
   const newId = (
     await page
@@ -391,6 +392,7 @@ export async function getProfile(
   }
   await page.getByTestId('transports-settings-close').click()
   await page.getByTestId('settings-advanced-close').click()
+  await page.getByRole('button', { name: 'Close' }).click()
 
   return {
     id: accountId,
@@ -442,6 +444,7 @@ export async function setForceEncryption(
   await expect(page.locator('#addr')).not.toBeVisible({ timeout: 60_000 })
   await page.getByTestId('transports-settings-close').click()
   await page.getByTestId('settings-advanced-close').click()
+  await page.getByRole('button', { name: 'Close' }).click()
 }
 
 export async function createProfiles(

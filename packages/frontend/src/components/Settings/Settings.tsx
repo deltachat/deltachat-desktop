@@ -145,25 +145,16 @@ function SettingsSectionDialog(
     closeParentDialog: () => void
   } & DialogProps
 ) {
-  const { settingsMode, onClose: closeThisDialog } = props
+  const { settingsMode, onClose } = props
   const tx = useTranslationFunction()
   const settingsStore = useSettingsStore()[0]
   const desktopSettingsStore = useDesktopSettingsStore()[0]
 
-  const closeThisAndParent = useCallback(() => {
-    closeThisDialog()
-    props.closeParentDialog()
-  }, [closeThisDialog, props])
-  const commonHeaderProps = {
-    onClickBack: closeThisDialog,
-    onClose: closeThisAndParent,
-  } as const satisfies Partial<Parameters<typeof DialogHeader>[0]>
-
   return (
-    <Dialog onClose={closeThisDialog} fixed width={400}>
+    <Dialog onClose={onClose} fixed width={400}>
       {settingsMode === 'chats_and_media' && (
         <>
-          <DialogHeader title={tx('pref_chats')} {...commonHeaderProps} />
+          <DialogHeader title={tx('pref_chats')} onClose={onClose} />
           <DialogBody>
             {settingsStore != null && (
               <ChatsAndMedia settingsStore={settingsStore} />
@@ -174,10 +165,7 @@ function SettingsSectionDialog(
       )}
       {settingsMode === 'notifications' && (
         <>
-          <DialogHeader
-            title={tx('pref_notifications')}
-            {...commonHeaderProps}
-          />
+          <DialogHeader title={tx('pref_notifications')} onClose={onClose} />
           <DialogBody>
             {desktopSettingsStore != null && (
               <Notifications desktopSettings={desktopSettingsStore} />
@@ -188,7 +176,7 @@ function SettingsSectionDialog(
       )}
       {settingsMode === 'appearance' && (
         <>
-          <DialogHeader title={tx('pref_appearance')} {...commonHeaderProps} />
+          <DialogHeader title={tx('pref_appearance')} onClose={onClose} />
           <DialogBody>
             {settingsStore != null && desktopSettingsStore != null && (
               <Appearance
@@ -205,11 +193,11 @@ function SettingsSectionDialog(
         <>
           <DialogHeader
             title={tx('menu_advanced')}
-            {...commonHeaderProps}
+            onClose={onClose}
             dataTestid='settings-advanced'
           />
           <DialogBody>
-            <Advanced onClose={closeThisAndParent} />
+            <Advanced onClose={onClose} />
             <SettingsEndSeparator />
           </DialogBody>
         </>
