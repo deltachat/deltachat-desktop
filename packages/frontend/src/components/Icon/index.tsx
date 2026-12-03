@@ -27,6 +27,7 @@ export type IconName =
   | 'image'
   | 'image_outline'
   | 'info'
+  | 'language'
   | 'lead-pencil'
   | 'map'
   | 'minus'

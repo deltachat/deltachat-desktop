@@ -90,12 +90,14 @@ export default function OnboardingScreen(props: Props) {
                   )}
                   styling='borderless'
                   onClick={languageSelection.openLanguageDialog}
+                  aria-label={`${tx('pref_language')}: ${languageSelection.currentLanguageName}`}
                 >
-                  {`${tx('pref_language')}: ${languageSelection.currentLanguageName}`}
+                  <Icon icon='language' coloring='currentColor' size={14} />
+                  {languageSelection.currentLanguageName}
                   <Icon
                     icon='chevron-right'
                     coloring='currentColor'
-                    size={16}
+                    size={14}
                     className={styles.languageChevron}
                   />
                 </Button>
