@@ -52,8 +52,8 @@ catalogs:
       specifier: ^5.2.0
       version: 5.2.0
     ws:
-      specifier: ^8.18.0
-      version: 8.21.0
+      specifier: ^8.23.0
+      version: 8.23.1
 
 overrides:
   stylus: npm:empty-npm-package@1.0.0
@@ -145,7 +145,7 @@ importers:
         version: link:../shared
       '@deltachat/jsonrpc-client':
         specifier: 'catalog:'
-        version: 2.69.0(ws@8.21.0)
+        version: 2.69.0(ws@8.23.1)
       '@emoji-mart-awesome/react':
         specifier: 1.0.0
         version: 1.0.0(emoji-mart-awesome@3.0.0(patch_hash=696d6dcdd58af988d4dfa9da7946a2b07c86739639b6eb8e19046f6042730029))(react@19.3.1)
@@ -293,7 +293,7 @@ importers:
         version: link:../shared
       '@deltachat/jsonrpc-client':
         specifier: 'catalog:'
-        version: 2.69.0(ws@8.21.0)
+        version: 2.69.0(ws@8.23.1)
       '@types/node':
         specifier: 'catalog:'
         version: 22.15.33
@@ -302,7 +302,7 @@ importers:
     dependencies:
       '@deltachat/jsonrpc-client':
         specifier: 'catalog:'
-        version: 2.69.0(ws@8.21.0)
+        version: 2.69.0(ws@8.23.1)
       error-stack-parser:
         specifier: ^2.1.4
         version: 2.1.4
@@ -339,10 +339,10 @@ importers:
         version: link:../shared
       '@deltachat/jsonrpc-client':
         specifier: 'catalog:'
-        version: 2.69.0(ws@8.21.0)
+        version: 2.69.0(ws@8.23.1)
       '@deltachat/stdio-rpc-server':
         specifier: 'catalog:'
-        version: 2.69.0(@deltachat/jsonrpc-client@2.69.0(ws@8.21.0))
+        version: 2.69.0(@deltachat/jsonrpc-client@2.69.0(ws@8.23.1))
       '@types/express-session':
         specifier: ^1.18.0
         version: 1.18.1
@@ -363,7 +363,7 @@ importers:
         version: 1.4.0
       ws:
         specifier: 'catalog:'
-        version: 8.21.0
+        version: 8.23.1
     devDependencies:
       '@types/express':
         specifier: ^4.17.21
@@ -391,10 +391,10 @@ importers:
         version: 1.0.1
       '@deltachat/jsonrpc-client':
         specifier: 'catalog:'
-        version: 2.69.0(ws@8.21.0)
+        version: 2.69.0(ws@8.23.1)
       '@deltachat/stdio-rpc-server':
         specifier: 'catalog:'
-        version: 2.69.0(@deltachat/jsonrpc-client@2.69.0(ws@8.21.0))
+        version: 2.69.0(@deltachat/jsonrpc-client@2.69.0(ws@8.23.1))
       escape-html:
         specifier: ^1.0.3
         version: 1.0.3
@@ -403,7 +403,7 @@ importers:
         version: 2.1.35
       ws:
         specifier: 'catalog:'
-        version: 8.21.0
+        version: 8.23.1
     devDependencies:
       '@deltachat-desktop/runtime-interface':
         specifier: link:../runtime
@@ -2565,6 +2565,7 @@ packages:
   image-size@0.5.5:
     resolution: {integrity: sha512-6TDAlDPZxUFCv+fuOkIoXT/V/f3Qbq8e37p+YOiYrUv3v9cc3/6x78VdfPgFVaB9dZYeLUfKgHRebpkm/oP2VQ==}
     engines: {node: '>=0.10.0'}
+    deprecated: Please migrate to image-size@2.x
     hasBin: true
 
   immutable@5.1.9:
@@ -4112,6 +4113,18 @@ packages:
       utf-8-validate:
         optional: true
 
+  ws@8.23.1:
+    resolution: {integrity: sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==}
+    engines: {node: '>=10.0.0'}
+    peerDependencies:
+      bufferutil: ^4.0.1
+      utf-8-validate: '>=5.0.2'
+    peerDependenciesMeta:
+      bufferutil:
+        optional: true
+      utf-8-validate:
+        optional: true
+
   xml-js@1.6.11:
     resolution: {integrity: sha512-7rVi2KMfwfWFl+GpPg6m80IVMWXLRjO+PxTq7V2CDhoGak0wzYzFgUY2m4XJ47OGdXd8eLE8EmwfAmdjw7lC1g==}
     hasBin: true
@@ -4316,10 +4329,10 @@ snapshots:
     transitivePeerDependencies:
       - preact-render-to-string
 
-  '@deltachat/jsonrpc-client@2.69.0(ws@8.21.0)':
+  '@deltachat/jsonrpc-client@2.69.0(ws@8.23.1)':
     dependencies:
       '@deltachat/tiny-emitter': 3.0.0
-      isomorphic-ws: 5.0.0(ws@8.21.0)
+      isomorphic-ws: 5.0.0(ws@8.23.1)
       yerpc: 0.6.2
     transitivePeerDependencies:
       - bufferutil
@@ -4356,9 +4369,9 @@ snapshots:
   '@deltachat/stdio-rpc-server-win32-x64@2.69.0':
     optional: true
 
-  '@deltachat/stdio-rpc-server@2.69.0(@deltachat/jsonrpc-client@2.69.0(ws@8.21.0))':
+  '@deltachat/stdio-rpc-server@2.69.0(@deltachat/jsonrpc-client@2.69.0(ws@8.23.1))':
     dependencies:
-      '@deltachat/jsonrpc-client': 2.69.0(ws@8.21.0)
+      '@deltachat/jsonrpc-client': 2.69.0(ws@8.23.1)
     optionalDependencies:
       '@deltachat/stdio-rpc-server-android-arm': 2.69.0
       '@deltachat/stdio-rpc-server-android-arm64': 2.69.0
@@ -6732,9 +6745,9 @@ snapshots:
     dependencies:
       ws: 8.21.0
 
-  isomorphic-ws@5.0.0(ws@8.21.0):
+  isomorphic-ws@5.0.0(ws@8.23.1):
     dependencies:
-      ws: 8.21.0
+      ws: 8.23.1
 
   iterator.prototype@1.1.5:
     dependencies:
@@ -8193,6 +8206,8 @@ snapshots:
       write-file-atomic: 3.0.3
 
   ws@8.21.0: {}
+
+  ws@8.23.1: {}
 
   xml-js@1.6.11:
     dependencies:
