@@ -2,7 +2,10 @@
 
 .root {
   display: grid;
-  grid-template-columns: auto min-content;
+  grid-template-columns: minmax(0, 1fr) min-content;
+  grid-template-areas:
+    'sender close'
+    'audio close';
 
   background-color: var(--accountSidebarBg);
   border-left: 1px solid var(--accountSidebarInnerBorderColor);
@@ -12,7 +15,32 @@
   // also uses dark native colors for the audio player.
   color-scheme: dark;
 }
+.senderButton {
+  @include mixins.button-reset;
+  grid-area: sender;
+  justify-self: start;
+  max-width: 100%;
+  // Keep the height while the sender name is loading.
+  min-height: 1.5em;
+  padding-block-start: 0.25rem;
+  // Align with the play button of the audio element.
+  padding-inline: 1.25rem;
+
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 0.85rem;
+  color: var(--accountSidebarIconColor);
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--accountSidebarIconColorHover);
+    text-decoration: underline;
+  }
+}
 .audioElContainer {
+  grid-area: audio;
   // Otherwise the `<audio>` has some extra margin.
   line-height: 0;
 
@@ -34,6 +62,7 @@
   border-radius: 9999999px;
   padding: 0.5rem;
   line-height: 0;
+  grid-area: close;
   align-self: center;
 
   .closeButtonIcon {

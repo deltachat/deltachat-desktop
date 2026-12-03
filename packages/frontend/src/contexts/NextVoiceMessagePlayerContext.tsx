@@ -18,7 +18,7 @@ import type { T } from '@deltachat/jsonrpc-client'
 
 const log = getLogger('NextVoiceMessagePlayerContext')
 
-type AudioMessageInfo = {
+export type AudioMessageInfo = {
   accountId: number
   chatId: number
   messageId: number
@@ -26,9 +26,15 @@ type AudioMessageInfo = {
 }
 
 type ContextValue = {
+  /**
+   * The message that the global media player is currently playing,
+   * or `null` if it's not playing a message.
+   */
+  currMessage: AudioMessageInfo | null
   setCurrMessage: (newMsg: AudioMessageInfo | null) => void
 }
 export const NextVoiceMessagePlayerContext = createContext<ContextValue>({
+  currMessage: null,
   setCurrMessage: () => {},
 })
 
@@ -153,7 +159,9 @@ export function NextVoiceMessagePlayerProvider({
   }, [haveNextMessage])
 
   return (
-    <NextVoiceMessagePlayerContext.Provider value={{ setCurrMessage }}>
+    <NextVoiceMessagePlayerContext.Provider
+      value={{ currMessage, setCurrMessage }}
+    >
       {children}
     </NextVoiceMessagePlayerContext.Provider>
   )

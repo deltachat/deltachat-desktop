@@ -18,6 +18,7 @@ import {
  * - Send image attachment
  * - Send file attachment (zip)
  * - Send contact as vCard
+ * - Play audio in the global player and jump to its message
  */
 
 test.describe.configure({
@@ -36,6 +37,7 @@ let page: Page
 const fixturesPath = path.join(import.meta.dirname, '..', 'fixtures')
 const imagePath = path.join(fixturesPath, 'Deltachat-Logo.png')
 const zipPath = path.join(fixturesPath, 'test.zip')
+const audioPath = path.join(fixturesPath, 'test-audio.ogg')
 
 test.beforeAll(async ({ browser, isChatmail }) => {
   const contextForProfileCreation = await browser.newContext()
@@ -256,4 +258,60 @@ test('send contact as vCard', async () => {
   await expect(page.getByRole('dialog')).toContainText(
     `Chat with ${userA.name}?`
   )
+})
+
+test('global audio player shows sender and jumps to message', async () => {
+  const userA = getUser(0, existingProfiles)
+  const userB = getUser(1, existingProfiles)
+
+  await switchToProfile(page, userA.id)
+  await page
+    .locator('.chat-list .chat-list-item')
+    .filter({ hasText: userB.name })
+    .click()
+
+  const fileChooserPromise = page.waitForEvent('filechooser')
+  await page.getByTestId('open-attachment-menu').click()
+  await page.getByRole('menuitem', { name: 'File' }).click()
+  const fileChooser = await fileChooserPromise
+  await fileChooser.setFiles(audioPath)
+  await expect(page.locator('.attachment-quote-section')).toBeVisible()
+  await page.locator('button.send-button').click()
+  await expect(
+    page.locator('.message.outgoing').last().locator('audio')
+  ).toBeAttached()
+
+  await switchToProfile(page, userB.id)
+  await page
+    .locator('.chat-list .chat-list-item')
+    .filter({ hasText: userA.name })
+    .click()
+  const receivedAudio = page
+    .locator('.message.incoming')
+    .last()
+    .locator('audio')
+  await expect(receivedAudio).toBeAttached()
+  await receivedAudio.evaluate((el: HTMLAudioElement) => {
+    void el.play()
+  })
+
+  const globalPlayer = page.getByRole('region', { name: 'Audio' })
+  const senderButton = globalPlayer.getByRole('button', { name: userA.name })
+  await expect(senderButton).toBeVisible()
+
+  // The player keeps playing in another profile.
+  await switchToProfile(page, userA.id)
+  await expect(senderButton).toBeVisible()
+
+  await senderButton.click()
+  await expect(page.getByTestId(`selected-account:${userB.id}`)).toHaveCount(1)
+  await expect(page.getByRole('heading', { name: 'Chat' })).toContainText(
+    userA.name
+  )
+  await expect(
+    page.locator('.message.incoming').last().locator('audio')
+  ).toBeInViewport()
+
+  await globalPlayer.getByRole('button', { name: 'Close' }).click()
+  await expect(globalPlayer).toBeHidden()
 })
