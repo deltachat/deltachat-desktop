@@ -396,6 +396,37 @@ test.describe('draft', () => {
     await testSavesText(draftText, chatNum)
   })
 
+  async function getDraftTextFromCore(chatNum: number) {
+    return page.evaluate(async chatName => {
+      const rpc = (window as any).exp.rpc
+      const accountId = await rpc.getSelectedAccountId()
+      const [chatId] = await rpc.getChatlistEntries(
+        accountId,
+        null,
+        chatName,
+        null
+      )
+      const draft = await rpc.getDraft(accountId, chatId)
+      return draft?.text ?? null
+    }, getChatName(chatNum))
+  }
+
+  // The browser target never quits, so call the hook that the Electron
+  // target runs before quitting directly.
+  test('saves pending draft before quitting', async () => {
+    const chatNum = 3
+    await selectChat(chatNum)
+    const draftText = 'Draft typed right before quitting'
+    await typeText(draftText)
+
+    // Saving is debounced, so nothing has been saved yet.
+    expect(await getDraftTextFromCore(chatNum)).toBeNull()
+
+    await page.evaluate(() => (window as any).exp.runtime.onBeforeQuit())
+
+    expect(await getDraftTextFromCore(chatNum)).toBe(draftText)
+  })
+
   // FYI there are more of such "prepare draft" functions,
   // see `useCreateDraftMessage`.
   test("bot command click doesn't override draft", async () => {

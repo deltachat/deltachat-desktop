@@ -1,4 +1,5 @@
 import { initBadgeCounter } from './badge-counter'
+import { initBeforeQuit } from './before-quit'
 import { initNotifications } from './notifications'
 import { initWebxdc } from './webxdc'
 
@@ -7,4 +8,5 @@ export default function initSystemIntegration() {
   initNotifications()
   initBadgeCounter()
   initWebxdc()
+  initBeforeQuit()
 }

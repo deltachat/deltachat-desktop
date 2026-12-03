@@ -395,6 +395,15 @@ export function quit(e?: Electron.Event) {
   e?.preventDefault()
 
   log.info('Starting app shutdown process')
+  try {
+    mainWindow.window?.hide()
+  } catch (error) {
+    log.error('failed to hide window, error:', error)
+  }
+  mainWindow.prepareRendererForQuit(2000).then(shutdown)
+}
+
+function shutdown() {
   // close window
   try {
     mainWindow.window?.close()

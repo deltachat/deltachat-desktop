@@ -49,6 +49,7 @@ export const INVOKE_CHANNELS = Object.freeze([
 export type InvokeChannel = (typeof INVOKE_CHANNELS)[number]
 
 export const SEND_CHANNELS = Object.freeze([
+  'before-quit-done',
   'frontendReady',
   'handleLogMessage',
   'help',
@@ -74,6 +75,7 @@ export type SendSyncChannel = (typeof SEND_SYNC_CHANNELS)[number]
 
 /** channels the renderer may subscribe to via `on` */
 export const RECEIVE_CHANNELS = Object.freeze([
+  'before-quit',
   'chooseLanguage',
   'clickOnNotification',
   'desktop-setting-changed',
