@@ -2,7 +2,10 @@
 
 .root {
   display: grid;
-  grid-template-columns: auto min-content;
+  grid-template-columns: minmax(0, 1fr) min-content;
+  grid-template-areas:
+    'audio close'
+    'sender .';
 
   background-color: var(--accountSidebarBg);
   border-left: 1px solid var(--accountSidebarInnerBorderColor);
@@ -12,12 +15,41 @@
   // also uses dark native colors for the audio player.
   color-scheme: dark;
 }
+.senderButton {
+  @include mixins.button-reset;
+  grid-area: sender;
+  justify-self: start;
+  max-width: 100%;
+  line-height: 1.2;
+  // Keep the height while the sender name is loading.
+  min-height: 1.2em;
+  padding-block-end: 0.375rem;
+  // Align with the play button of the audio element.
+  padding-inline: 1.25rem;
+
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 0.8rem;
+  color: var(--accountSidebarIconColor);
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--accountSidebarIconColorHover);
+    text-decoration: underline;
+  }
+}
 .audioElContainer {
+  grid-area: audio;
   // Otherwise the `<audio>` has some extra margin.
   line-height: 0;
 
   audio {
     width: 100%;
+    // Less than Chromium's default, which leaves
+    // a lot of empty space around the controls.
+    height: 2.25rem;
   }
   audio::-webkit-media-controls-enclosure {
     border-radius: 0;
@@ -32,8 +64,10 @@
 .closeButton {
   @include mixins.button-reset;
   border-radius: 9999999px;
-  padding: 0.5rem;
+  padding: 0.25rem;
+  margin-inline-end: 0.25rem;
   line-height: 0;
+  grid-area: close;
   align-self: center;
 
   .closeButtonIcon {
