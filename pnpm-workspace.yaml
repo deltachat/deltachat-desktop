@@ -31,6 +31,7 @@ overrides:
   stylus: 'npm:empty-npm-package@1.0.0'
   'esbuild-plugin-inline-worker>esbuild': ^0.25.0
   '@xmldom/xmldom@>=0.8.0 <=0.8.14': ^0.8.15
+  tar@<8.0.2: ^8.0.2
 
 catalog:
   # deltachat specific
