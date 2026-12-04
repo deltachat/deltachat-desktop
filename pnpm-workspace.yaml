@@ -45,7 +45,7 @@ catalog:
   '@types/mime-types': ^2.1.4
   '@types/ws': ^8.5.12
   mime-types: ^2.1.35
-  ws: ^8.18.0
+  ws: ^8.23.0
 
   # tools / dev dependencies
   typescript: ^6.0.3
