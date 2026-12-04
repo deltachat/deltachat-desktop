@@ -277,9 +277,16 @@ test('global audio player shows sender and jumps to message', async () => {
   await fileChooser.setFiles(audioPath)
   await expect(page.locator('.attachment-quote-section')).toBeVisible()
   await page.locator('button.send-button').click()
+  const sentAudio = page.locator('.message.outgoing').last().locator('audio')
+  await expect(sentAudio).toBeAttached()
+  await sentAudio.evaluate((el: HTMLAudioElement) => {
+    void el.play()
+  })
+
+  const globalPlayer = page.getByRole('region', { name: 'Audio' })
   await expect(
-    page.locator('.message.outgoing').last().locator('audio')
-  ).toBeAttached()
+    globalPlayer.getByRole('button', { name: 'Me', exact: true })
+  ).toBeVisible()
 
   await switchToProfile(page, userB.id)
   await page
@@ -295,7 +302,6 @@ test('global audio player shows sender and jumps to message', async () => {
     void el.play()
   })
 
-  const globalPlayer = page.getByRole('region', { name: 'Audio' })
   const senderButton = globalPlayer.getByRole('button', { name: userA.name })
   await expect(senderButton).toBeVisible()
 

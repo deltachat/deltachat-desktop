@@ -26,9 +26,6 @@ export function GlobalVoiceMessagePlayer() {
 
   return (
     <section className={styles.root} aria-label={tx('audio')}>
-      {nextVoiceMessagePlayerCtx.currMessage != null && (
-        <SenderButton currMessage={nextVoiceMessagePlayerCtx.currMessage} />
-      )}
       <div
         className={styles.audioElContainer}
         ref={el => {
@@ -44,6 +41,9 @@ export function GlobalVoiceMessagePlayer() {
           el.append(mediaPlayerMutexCtx.audioElement)
         }}
       />
+      {nextVoiceMessagePlayerCtx.currMessage != null && (
+        <SenderButton currMessage={nextVoiceMessagePlayerCtx.currMessage} />
+      )}
       <button
         className={styles.closeButton}
         type='button'
