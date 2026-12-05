@@ -45,8 +45,12 @@ export const ReactionsBarProvider = ({ children }: PropsWithChildren<{}>) => {
   )
 
   useEffect(() => {
+    if (barArgs == null) {
+      return
+    }
+
     const hideOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && barArgs !== null) {
+      if (event.key === 'Escape') {
         hideReactionsBar()
       }
     }
