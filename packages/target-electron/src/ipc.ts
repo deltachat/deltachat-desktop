@@ -75,6 +75,7 @@ import { appName } from '@deltachat-desktop/shared/constants.js'
 import DCWebxdc from './deltachat/webxdc.js'
 import { onFrontendReady } from './open_url.js'
 import { onInitialized } from './jsonrpcRemoteInitializedP.js'
+import { markAsDownloaded } from './mark-as-downloaded.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 
@@ -150,6 +151,9 @@ export function init(
         copyFileSync(filePath, tmpFilePath)
       }
     }
+    // Not awaited to not delay the drag start. It is done long before the
+    // user drops the file, which is when the target app copies the file.
+    void markAsDownloaded(tmpFilePath)
     let icon: NativeImage
     try {
       icon = nativeImage.createFromPath(
@@ -308,6 +312,7 @@ export function init(
       if (!canceled && filePath) {
         try {
           await copyFile(pathToSource, filePath)
+          await markAsDownloaded(filePath)
         } catch (error: any) {
           if (error.code == 'EACCES') {
             dialog.showErrorBox(
@@ -385,6 +390,7 @@ export function init(
 
           try {
             await copyFile(pathToSource, dest, fs.constants.COPYFILE_EXCL)
+            await markAsDownloaded(dest)
             break // success
           } catch (error) {
             if (
@@ -650,6 +656,7 @@ export async function copyFileToInternalTmpDir(
   await mkdir(destinationDir, { recursive: true })
   const targetPath = join(destinationDir, fileName)
   await copyFile(sourcePath, targetPath)
+  await markAsDownloaded(targetPath)
   return targetPath
 }
 
