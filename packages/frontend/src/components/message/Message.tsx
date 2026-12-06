@@ -873,6 +873,10 @@ export default function Message(props: {
       // The same goes for the `useRovingTabindex` code in Gallery.
       if (
         e.target instanceof HTMLMediaElement &&
+        // `Escape` is to be handled by `focusAndMultiselect.onKeyDown()`.
+        // It may `stopPropagation()` so that the chat doesn't get closed
+        // when multiselect is still active.
+        e.code !== 'Escape' &&
         // This is purely for future-proofing, in case
         // the media element is a direct item of the roving tabindex widget,
         // and not merely a child of such an item.

@@ -52,11 +52,18 @@ export const ReactionsBarProvider = ({ children }: PropsWithChildren<{}>) => {
     const hideOnEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         hideReactionsBar()
+        event.preventDefault()
+        event.stopPropagation()
       }
     }
-    window.addEventListener('keyup', hideOnEscape)
+    // Need `capture` so that we can `stopPropagation()`
+    // so that the event doesn't reach the "close chat" listener.
+    // And we can't just listen on the element because `emoji-mart`
+    // eats up `keydown` events...
+    const options = { capture: true }
+    window.addEventListener('keydown', hideOnEscape, options)
     return () => {
-      window.removeEventListener('keyup', hideOnEscape)
+      window.removeEventListener('keydown', hideOnEscape, options)
     }
   }, [barArgs, hideReactionsBar])
 
