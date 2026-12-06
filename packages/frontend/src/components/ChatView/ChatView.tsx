@@ -52,10 +52,12 @@ export function ChatView(
       role='region'
       aria-labelledby='chat-section-heading'
       className={styles.chatAndNavbar}
-      // TODO fix: if the user clicked on empty space inside of the chat view
-      // and then pressed Escape, that will not invoke this listener,
-      // because the target element would be `document.body`.
-      // Maybe tracking the last clicking element would work?
+      // So that clicking on empty space inside of the chat view focuses
+      // the section and not `document.body`, so that `onKeyDown` gets invoked.
+      //
+      // TODO fix: but clicking on empty space inside the message list
+      // will make keyboard scrolling (PageUp/PageDown) not work.
+      tabIndex={-1}
       onKeyDown={e => {
         if (e.code !== 'Escape') {
           return
