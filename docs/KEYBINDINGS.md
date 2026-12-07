@@ -34,9 +34,9 @@ Scroll up/down a page in the messagelist: `PageUp` and `PageDown`
 
 ## Composer
 
-When `Press Enter to Send` is deactivated: `ctrl + enter` or `shift + enter` or `cmd ⌘ + enter` to send the message.
+`enter` sends the message, `shift + enter` adds a newline.
 
-When `Press Enter to Send` activated: `ctrl + enter` or `shift + enter` or `cmd ⌘ + enter` to add a newline instead of sending
+When `Enter Key Sends` is deactivated in the settings, `enter` adds a newline and `ctrl + enter` (`cmd ⌘ + enter` on mac) sends the message.
 
 ## Emoji Picker
 
