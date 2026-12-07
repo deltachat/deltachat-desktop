@@ -76,11 +76,6 @@ function ReactButton(props: {
   const { showReactionsBar } = useReactionsBar()
 
   const onClick = (event: OnButtonClick) => {
-    // We don't want `OutsideClickHelper` to catch this event, causing
-    // the reaction bar to directly hide again when switching to other
-    // messages by clicking the "react" button
-    event.stopPropagation()
-
     // Show reaction bar aligned centered with the "react" button
     const { x, y } = event.currentTarget.getBoundingClientRect()
 
