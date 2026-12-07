@@ -84,7 +84,7 @@ export default function SmallSelectDialog({
             {tx('cancel')}
           </FooterActionButton>
           <FooterActionButton styling='primary' onClick={saveAndClose}>
-            {tx('save_desktop')}
+            {tx('ok')}
           </FooterActionButton>
         </FooterActions>
       </DialogFooter>

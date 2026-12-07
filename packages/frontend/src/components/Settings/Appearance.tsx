@@ -118,8 +118,6 @@ export default function Appearance({
       >
         {tx('pref_theme')}
       </SettingsSelector>
-      {/* the browser target can't switch the language at runtime */}
-      {!isBrowser && <SettingsLanguage desktopSettings={desktopSettings} />}
       <SettingsHeading>{tx('pref_background')}</SettingsHeading>
       <DialogContent>
         <BackgroundSelector
@@ -151,6 +149,8 @@ export default function Appearance({
           disabledValue={false}
         />
       )}
+      {/* the browser target can't switch the language at runtime */}
+      {!isBrowser && <SettingsLanguage desktopSettings={desktopSettings} />}
     </>
   )
 }

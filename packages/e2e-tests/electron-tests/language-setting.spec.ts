@@ -52,17 +52,27 @@ async function openAppearanceSettings(labels: {
   ).toBeVisible()
 }
 
-async function chooseLanguage(
-  languageButtonLabel: string,
-  language: string,
-  saveLabel: string
-) {
+/** Closes the settings section dialog and then the main settings dialog. */
+async function closeSettings(labels: {
+  section: string
+  settings: string
+  close: string
+}) {
+  await dialogWithHeading(labels.section)
+    .getByRole('button', { name: labels.close })
+    .click()
+  await dialogWithHeading(labels.settings)
+    .getByRole('button', { name: labels.close })
+    .click()
+}
+
+async function chooseLanguage(languageButtonLabel: string, language: string) {
   // the button's name also contains the current value
   await page
     .getByRole('button', { name: new RegExp(`^${languageButtonLabel}`) })
     .click()
   await page.getByRole('radio', { name: language, exact: true }).check()
-  await page.getByRole('button', { name: saveLabel }).click()
+  await page.getByRole('button', { name: 'OK' }).click()
 }
 
 test.beforeAll(async () => {
@@ -92,7 +102,7 @@ test('switching back to the original language needs no reload', async () => {
     page.getByRole('button', { name: 'Language System default' })
   ).toBeVisible()
 
-  await chooseLanguage('Language', 'Deutsch', 'Save')
+  await chooseLanguage('Language', 'Deutsch')
   // applied to the open dialog right away, without a reload
   await expect(page.getByRole('heading', { name: 'Darstellung' })).toBeVisible()
   await expect(
@@ -100,12 +110,14 @@ test('switching back to the original language needs no reload', async () => {
   ).toBeVisible()
   expect(await hasReloadMarker()).toBe(true)
 
-  await chooseLanguage('Sprache', 'English', 'Speichern')
+  await chooseLanguage('Sprache', 'English')
   await expect(page.getByRole('heading', { name: 'Appearance' })).toBeVisible()
 
-  await dialogWithHeading('Appearance')
-    .getByRole('button', { name: 'Close' })
-    .click()
+  await closeSettings({
+    section: 'Appearance',
+    settings: 'Settings',
+    close: 'Close',
+  })
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'New Chat' })).toBeVisible()
   expect(await hasReloadMarker()).toBe(true)
@@ -118,13 +130,15 @@ test('the window reloads once the settings are closed', async () => {
     appearance: 'Appearance',
   })
 
-  await chooseLanguage('Language', 'Deutsch', 'Save')
+  await chooseLanguage('Language', 'Deutsch')
   await expect(page.getByRole('heading', { name: 'Darstellung' })).toBeVisible()
   expect(await hasReloadMarker()).toBe(true)
 
-  await dialogWithHeading('Darstellung')
-    .getByRole('button', { name: 'Schließen' })
-    .click()
+  await closeSettings({
+    section: 'Darstellung',
+    settings: 'Einstellungen',
+    close: 'Schließen',
+  })
   await expect.poll(hasReloadMarker).toBe(false)
   await expect(page.getByRole('button', { name: 'Neuer Chat' })).toBeVisible()
 
@@ -136,9 +150,11 @@ test('the window reloads once the settings are closed', async () => {
   await expect(
     page.getByRole('button', { name: 'Sprache Deutsch' })
   ).toBeVisible()
-  await dialogWithHeading('Darstellung')
-    .getByRole('button', { name: 'Schließen' })
-    .click()
+  await closeSettings({
+    section: 'Darstellung',
+    settings: 'Einstellungen',
+    close: 'Schließen',
+  })
 })
 
 test('the reload waits for a dialog opened from the settings', async () => {
@@ -149,20 +165,27 @@ test('the reload waits for a dialog opened from the settings', async () => {
   })
 
   // the app is launched with an English system language
-  await chooseLanguage('Sprache', 'Systemstandard', 'Speichern')
+  await chooseLanguage('Sprache', 'Systemstandard')
   await expect(page.getByRole('heading', { name: 'Appearance' })).toBeVisible()
 
-  // "View Log" closes the settings and opens the log dialog
+  // "View Log" closes the "Advanced" section and opens the log dialog
+  // on top of the settings
   await dialogWithHeading('Appearance')
-    .getByRole('button', { name: 'Back' })
+    .getByRole('button', { name: 'Close' })
     .click()
   await page.getByRole('button', { name: 'Advanced' }).click()
   await page.getByRole('button', { name: 'View Log' }).click()
   await expect(page.getByRole('heading', { name: 'Log' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Settings' })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Advanced' })).toHaveCount(0)
   expect(await hasReloadMarker()).toBe(true)
 
   await dialogWithHeading('Log').getByRole('button', { name: 'Close' }).click()
+  await expect(page.getByRole('heading', { name: 'Log' })).toHaveCount(0)
+  expect(await hasReloadMarker()).toBe(true)
+
+  await dialogWithHeading('Settings')
+    .getByRole('button', { name: 'Close' })
+    .click()
   await expect.poll(hasReloadMarker).toBe(false)
   await expect(page.getByRole('button', { name: 'New Chat' })).toBeVisible()
 })
@@ -179,10 +202,12 @@ test('chat names from the core are translated after the reload', async () => {
     settings: 'Settings',
     appearance: 'Appearance',
   })
-  await chooseLanguage('Language', 'Deutsch', 'Save')
-  await dialogWithHeading('Darstellung')
-    .getByRole('button', { name: 'Schließen' })
-    .click()
+  await chooseLanguage('Language', 'Deutsch')
+  await closeSettings({
+    section: 'Darstellung',
+    settings: 'Einstellungen',
+    close: 'Schließen',
+  })
   await expect.poll(hasReloadMarker).toBe(false)
 
   await expect(chatListEntry('Gespeicherte Nachrichten')).toBeVisible()
@@ -193,10 +218,12 @@ test('chat names from the core are translated after the reload', async () => {
     settings: 'Einstellungen',
     appearance: 'Darstellung',
   })
-  await chooseLanguage('Sprache', 'Systemstandard', 'Speichern')
-  await dialogWithHeading('Appearance')
-    .getByRole('button', { name: 'Close' })
-    .click()
+  await chooseLanguage('Sprache', 'Systemstandard')
+  await closeSettings({
+    section: 'Appearance',
+    settings: 'Settings',
+    close: 'Close',
+  })
   await expect.poll(hasReloadMarker).toBe(false)
 
   await expect(chatListEntry('Saved Messages')).toBeVisible()
