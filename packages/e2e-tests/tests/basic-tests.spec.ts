@@ -254,9 +254,6 @@ test('React to a message', async () => {
   ).not.toBeVisible()
 
   // Open again with Ctrl + R
-  // Click to transfer focus. We shouldn't have to require it probably,
-  // but this is how it works now.
-  await someMessage.click()
   await page.keyboard.press('ControlOrMeta+R')
   await expect(reactionsBar.getByRole('menuitemradio').first()).toBeFocused()
 
@@ -265,7 +262,6 @@ test('React to a message', async () => {
   await page.getByRole('menuitemradio', { name: '❤️' }).click()
 
   await expect(chatList).toContainText('You reacted ❤️ to "Hello')
-  await someMessage.click()
   await page.keyboard.press('ControlOrMeta+R')
   await expect(page.getByRole('menuitemradio', { name: '❤️' })).toBeChecked()
 

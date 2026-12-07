@@ -12,6 +12,17 @@
   }
 }
 
+.reactionsBarPopover {
+  border: none;
+  background: none;
+  // User agent sets it to `auto`, which results in a scroll bar
+  // during the open animation.
+  overflow: visible;
+
+  position-area: top;
+  position-try-fallbacks: flip-block;
+}
+
 .reactionsBar {
   animation: moveUpAndFadeIn 150ms;
   background-color: var(--bp4MenuBg);
