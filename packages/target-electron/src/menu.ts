@@ -10,6 +10,11 @@ import {
 import { getLogger } from '@deltachat-desktop/shared/logger.js'
 import { getLogsPath } from './application-constants.js'
 import { LogHandler } from '@deltachat-desktop/shared/log-handler.js'
+import {
+  Language,
+  parseLanguageList,
+  RawLanguageList,
+} from '@deltachat-desktop/shared/languages.js'
 import * as mainWindow from './windows/main.js'
 import { DesktopSettings } from './desktop_settings.js'
 import {
@@ -23,30 +28,12 @@ import { getLocaleDirectoryPath } from './getLocaleDirectory.js'
 
 const log = getLogger('main/menu')
 
-export const languages: {
-  locale: string
-  name: string
-  dir: 'ltr' | 'rtl'
-}[] = (() => {
+export const languages: Language[] = (() => {
   const languagesFile = join(getLocaleDirectoryPath(), '_languages.json')
-  const rawLanguageList: {
-    [locale: string]: string | { name: string; dir?: 'ltr' | 'rtl' }
-  } = JSON.parse(readFileSync(languagesFile, 'utf8'))
-
-  return Object.keys(rawLanguageList)
-    .map(locale => {
-      const data =
-        typeof rawLanguageList[locale] === 'string'
-          ? { name: rawLanguageList[locale] }
-          : rawLanguageList[locale]
-      return {
-        locale: locale,
-        name: data.name,
-        dir: data.dir || 'ltr',
-      }
-    })
-    .filter(({ name }) => name.indexOf('*') === -1)
-    .sort(({ name: name1 }, { name: name2 }) => (name1 > name2 ? 1 : -1))
+  const rawLanguageList: RawLanguageList = JSON.parse(
+    readFileSync(languagesFile, 'utf8')
+  )
+  return parseLanguageList(rawLanguageList)
 })()
 
 let logHandlerRef: LogHandler | null = null

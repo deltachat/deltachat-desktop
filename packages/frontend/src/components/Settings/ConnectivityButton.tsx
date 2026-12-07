@@ -30,16 +30,16 @@ export default function ConnectivityButton() {
     const connectivity = lingeringResult.value
     let str = ''
     if (connectivity >= C.DC_CONNECTIVITY_CONNECTED) {
-      str = window.static_translate('connectivity_connected')
+      str = tx('connectivity_connected')
     } else if (connectivity >= C.DC_CONNECTIVITY_WORKING) {
-      str = window.static_translate('connectivity_updating').replace('…', '')
+      str = tx('connectivity_updating').replace('…', '')
     } else if (connectivity >= C.DC_CONNECTIVITY_CONNECTING) {
-      str = window.static_translate('connectivity_connecting').replace('…', '')
+      str = tx('connectivity_connecting').replace('…', '')
     } else if (connectivity >= C.DC_CONNECTIVITY_NOT_CONNECTED) {
-      str = window.static_translate('connectivity_not_connected')
+      str = tx('connectivity_not_connected')
     }
     return `(${str})`
-  }, [lingeringResult])
+  }, [lingeringResult, tx])
 
   return (
     <SettingsIconButton

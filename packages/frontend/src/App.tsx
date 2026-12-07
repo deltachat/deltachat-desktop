@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useLayoutEffect } from 'react'
+import React, { useState, useEffect, useLayoutEffect, useCallback } from 'react'
 import moment from 'moment'
 
 import ScreenController from './ScreenController'
@@ -39,7 +39,7 @@ export default function App(_props: any) {
 function I18nContextWrapper({ children }: { children: React.ReactElement }) {
   const [localeData, setLocaleData] = useState<LocaleData | null>(null)
 
-  async function reloadLocaleData(locale: string | null) {
+  const reloadLocaleData = useCallback(async (locale: string | null) => {
     const localeData = await runtime.getLocaleData(locale ?? undefined)
     window.localeData = localeData
     window.static_translate = translate(localeData.locale, localeData.messages)
@@ -47,21 +47,26 @@ function I18nContextWrapper({ children }: { children: React.ReactElement }) {
     moment.locale(localeData.locale)
     updateCoreStrings()
     document.documentElement.lang = localeData.locale.replace('_', '-')
-  }
+  }, [])
 
   useLayoutEffect(() => {
     ;(async () => {
       const desktop_settings = await runtime.getDesktopSettings()
       await reloadLocaleData(desktop_settings.locale)
     })()
-  }, [])
+  }, [reloadLocaleData])
 
-  useEffect(() => {
-    runtime.onChooseLanguage = async (locale: string) => {
+  const chooseLanguage = useCallback(
+    async (locale: string) => {
       await runtime.setLocale(locale)
       await reloadLocaleData(locale)
-    }
-  }, [localeData])
+    },
+    [reloadLocaleData]
+  )
+
+  useEffect(() => {
+    runtime.onChooseLanguage = chooseLanguage
+  }, [chooseLanguage])
 
   if (!localeData) return null
   return (
@@ -69,6 +74,7 @@ function I18nContextWrapper({ children }: { children: React.ReactElement }) {
       value={{
         tx: window.static_translate,
         writingDirection: window.localeData.dir,
+        chooseLanguage,
       }}
     >
       <div dir={window.localeData.dir}>{children}</div>
