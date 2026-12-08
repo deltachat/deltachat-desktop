@@ -3,4 +3,5 @@ bundle_out
 themes
 
 electron-builder.json5
+build/deb/generated/
 appx-extensions.xml

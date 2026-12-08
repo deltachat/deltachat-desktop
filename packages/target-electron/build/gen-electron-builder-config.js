@@ -1,5 +1,12 @@
 //@ts-check
-import { writeFileSync, readFileSync } from 'fs'
+import {
+  writeFileSync,
+  readFileSync,
+  mkdirSync,
+  copyFileSync,
+  chmodSync,
+} from 'fs'
+import { createRequire } from 'module'
 import { join, dirname } from 'path'
 import { fileURLToPath } from 'url'
 
@@ -238,6 +245,44 @@ build['deb'] = {
     'libuuid1',
     'libsecret-1-0',
   ],
+}
+
+// The .deb ships the signing key of our apt repository and its maintainer
+// scripts add the repository, so installing a downloaded .deb also brings
+// updates via apt (see build/deb/). A custom afterInstall/afterRemove replaces
+// electron-builder's default script (binary symlink, chrome-sandbox
+// permissions, AppArmor profile), so ours are the default templates of the
+// installed electron-builder with our part appended.
+// Preview builds are not in the apt repository and keep the defaults.
+if (!previewBuild) {
+  const appBuilderLibDir = dirname(
+    createRequire(
+      createRequire(import.meta.url).resolve('electron-builder/package.json')
+    ).resolve('app-builder-lib/package.json')
+  )
+  const generatedDir = join(__dirname, 'deb/generated')
+  mkdirSync(generatedDir, { recursive: true })
+  for (const [option, template, addition] of [
+    ['afterInstall', 'after-install.tpl', 'after-install-apt.sh'],
+    ['afterRemove', 'after-remove.tpl', 'after-remove-apt.sh'],
+  ]) {
+    const script =
+      readFileSync(
+        join(appBuilderLibDir, 'templates/linux', template),
+        'utf-8'
+      ) + readFileSync(join(__dirname, 'deb', addition), 'utf-8')
+    writeFileSync(join(generatedDir, template), script)
+    //@ts-ignore
+    build.deb[option] = `build/deb/generated/${template}`
+  }
+  // extra fpm source=target mapping, so the key is a file of the package.
+  // fpm keeps the mode of the source file, which depends on the umask of the
+  // checkout, so a copy with a fixed mode is packaged.
+  const aptKey = join(generatedDir, 'deltachat-desktop.asc')
+  copyFileSync(join(__dirname, 'deb/deltachat-apt-key.asc'), aptKey)
+  chmodSync(aptKey, 0o644)
+  //@ts-ignore
+  build.deb.fpm = [`${aptKey}=/usr/share/keyrings/deltachat-desktop.asc`]
 }
 
 build['win'] = {
