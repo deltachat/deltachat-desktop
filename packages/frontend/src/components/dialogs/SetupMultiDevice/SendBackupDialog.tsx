@@ -132,8 +132,7 @@ export function SendBackupDialog({ onClose }: DialogProps) {
 
   return (
     <Dialog
-      canEscapeKeyClose={stage !== 'transferring'}
-      canOutsideClickClose={false}
+      closedby={stage === 'transferring' ? 'none' : 'closerequest'}
       onClose={onClose}
       width={500}
     >
