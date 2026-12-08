@@ -315,6 +315,24 @@ test('wrong qr code for onboarding shows error message', async ({
   await expect(accounts).toHaveCount(priorCount - 1)
 })
 
+test('cancelling onboarding after a reload returns to a configured profile', async () => {
+  const accounts = page.getByLabel('profile').getByRole('tab')
+  const priorCount = await accounts.count()
+  await page.getByTestId('add-account-button').click()
+  await expect(accounts).toHaveCount(priorCount + 1)
+  // Like an app restart during onboarding: the in-memory info about
+  // the previous profile is lost.
+  await page.reload()
+  await page
+    .getByTestId('onboarding-dialog')
+    .getByTestId('dialog-header-close')
+    .click()
+  await expect(accounts).toHaveCount(priorCount)
+  await expect(
+    page.getByLabel('profile').getByRole('tab', { selected: true })
+  ).toHaveCount(1)
+})
+
 test('instant onboarding fails with withdrawn group invite link', async ({
   browserName,
 }) => {

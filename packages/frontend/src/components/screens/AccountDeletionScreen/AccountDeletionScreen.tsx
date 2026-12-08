@@ -1,4 +1,4 @@
-import React, { Component, useEffect, useState } from 'react'
+import React, { Component, useEffect, useRef, useState } from 'react'
 import useTranslationFunction from '../../../hooks/useTranslationFunction'
 import { filesize } from 'filesize'
 
@@ -19,6 +19,9 @@ import { avatarInitial } from '@deltachat-desktop/shared/avatarInitial'
 import { getLogger } from '@deltachat-desktop/shared/logger'
 import ImageBackdrop from '../../ImageBackdrop'
 import { runtime } from '@deltachat-desktop/runtime-interface'
+import { unknownErrorToString } from '@deltachat-desktop/shared/unknownErrorToString'
+import useDialog from '../../../hooks/dialog/useDialog'
+import AlertDialog from '../../dialogs/AlertDialog'
 
 const log = getLogger('AccountDeletionScreen')
 
@@ -30,6 +33,7 @@ export default function AccountDeletionScreen({
   onDeleteAccount: (accountId: number) => Promise<void>
 }) {
   const tx = useTranslationFunction()
+  const { openDialog } = useDialog()
 
   const [accountInfo, setAccountInfo] = useState<null | T.Account>()
   const [selfstatus, setSelfstatus] = useState<string | null>(null)
@@ -45,8 +49,31 @@ export default function AccountDeletionScreen({
       .then(status => setSelfstatus(status || null))
   }, [selectedAccountId, accountInfo])
 
+  // The removal can take several seconds (core retries). Meanwhile further
+  // clicks must be ignored, and cancelling is no longer possible because
+  // the account is already unselected.
+  const isDeletingRef = useRef(false)
+
+  const onDelete = async () => {
+    if (isDeletingRef.current) {
+      return
+    }
+    isDeletingRef.current = true
+    try {
+      await onDeleteAccount(selectedAccountId)
+    } catch (error) {
+      log.error('failed to remove account', error)
+      openDialog(AlertDialog, {
+        message: unknownErrorToString(error),
+        cb: () => {},
+      })
+    } finally {
+      isDeletingRef.current = false
+    }
+  }
+
   const onCancel = () => {
-    if (!accountInfo) {
+    if (!accountInfo || isDeletingRef.current) {
       return
     }
     if (accountInfo.kind === 'Configured') {
@@ -130,7 +157,7 @@ export default function AccountDeletionScreen({
               </FooterActionButton>
               <FooterActionButton
                 styling='danger'
-                onClick={async () => onDeleteAccount(selectedAccountId)}
+                onClick={onDelete}
                 data-testid='delete-account'
               >
                 {tx('delete')}

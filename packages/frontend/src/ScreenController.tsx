@@ -7,6 +7,7 @@ import { getLogger } from '@deltachat-desktop/shared/logger'
 import AccountSetupScreen from './components/screens/AccountSetupScreen'
 import WelcomeScreen from './components/screens/WelcomeScreen'
 import { BackendRemote, EffectfulBackendActions } from './backend-com'
+import { getConfiguredAccounts } from './backend/account'
 import { updateDeviceChat, updateDeviceChats } from './deviceMessages'
 import { runtime } from '@deltachat-desktop/runtime-interface'
 import { updateTimestamps } from './components/conversations/Timestamp'
@@ -78,6 +79,15 @@ export default class ScreenController extends Component {
     const lastLoggedInAccountId = await this._getLastUsedAccount()
     if (lastLoggedInAccountId) {
       await this.selectAccount(lastLoggedInAccountId)
+      const account = await BackendRemote.rpc.getAccountInfo(
+        lastLoggedInAccountId
+      )
+      if (account.kind === 'Unconfigured') {
+        // An onboarding that was not finished before the app was closed:
+        // cancelling it leads back to a usable profile if one exists
+        this.lastAccountBeforeAddingNewAccount =
+          (await getConfiguredAccounts())[0]?.id ?? null
+      }
     } else {
       const allAccountIds = await BackendRemote.rpc.getAllAccountIds()
       if (allAccountIds && allAccountIds.length > 0) {
@@ -223,9 +233,15 @@ export default class ScreenController extends Component {
   }
 
   async onDeleteAccount(accountId: number) {
-    await this.unSelectAccount()
-    await EffectfulBackendActions.removeAccount(accountId)
-    this.changeScreen(Screens.NoAccountSelected)
+    try {
+      await this.unSelectAccount()
+      await EffectfulBackendActions.removeAccount(accountId)
+    } finally {
+      // Also when the removal failed (e.g. the account folder is locked
+      // on Windows): the account is already unselected, so staying on the
+      // deletion screen would be a dead end.
+      this.changeScreen(Screens.NoAccountSelected)
+    }
   }
 
   changeScreen(screen: Screens) {

@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useState } from 'react'
+import React, { useLayoutEffect, useRef, useState } from 'react'
 
 import Dialog from '../../Dialog'
 import ImageBackdrop from '../../ImageBackdrop'
@@ -10,6 +10,9 @@ import { BackendRemote, EffectfulBackendActions } from '../../../backend-com'
 import useDialog from '../../../hooks/dialog/useDialog'
 import AlertDialog from '../../dialogs/AlertDialog'
 import { unknownErrorToString } from '@deltachat-desktop/shared/unknownErrorToString'
+import { getLogger } from '@deltachat-desktop/shared/logger'
+
+const log = getLogger('renderer/components/WelcomeScreen')
 
 type Props = {
   selectedAccountId: number
@@ -30,6 +33,7 @@ export default function WelcomeScreen({ selectedAccountId, ...props }: Props) {
   } = useInstantOnboarding()
   const [hasConfiguredAccounts, setHasConfiguredAccounts] = useState(false)
   const { openDialog } = useDialog()
+  const isClosingRef = useRef(false)
 
   useLayoutEffect(() => {
     // On a fresh DC start we will not have any yet.
@@ -48,18 +52,36 @@ export default function WelcomeScreen({ selectedAccountId, ...props }: Props) {
    * onExitWelcomeScreen
    */
   const onClose = async () => {
+    // Removing the account can take several seconds (core retries),
+    // during which further clicks or Escape presses must be ignored.
+    if (isClosingRef.current) {
+      return
+    }
+    isClosingRef.current = true
     try {
-      const acInfo = await BackendRemote.rpc.getAccountInfo(selectedAccountId)
-      if (acInfo.kind === 'Unconfigured') {
-        await props.onUnSelectAccount()
-        await EffectfulBackendActions.removeAccount(selectedAccountId)
+      let removeError: unknown
+      try {
+        const acInfo = await BackendRemote.rpc.getAccountInfo(selectedAccountId)
+        if (acInfo.kind === 'Unconfigured') {
+          await props.onUnSelectAccount()
+          await EffectfulBackendActions.removeAccount(selectedAccountId)
+        }
+      } catch (error) {
+        // Leaving must not depend on the removal: e.g. on Windows the account
+        // folder can be locked, and staying here would leave the user stuck
+        // without any selected account.
+        log.error('failed to remove unconfigured account', error)
+        removeError = error
       }
-      props.onExitWelcomeScreen()
-    } catch (error) {
-      openDialog(AlertDialog, {
-        message: unknownErrorToString(error),
-        cb: () => {},
-      })
+      await props.onExitWelcomeScreen()
+      if (removeError !== undefined) {
+        openDialog(AlertDialog, {
+          message: unknownErrorToString(removeError),
+          cb: () => {},
+        })
+      }
+    } finally {
+      isClosingRef.current = false
     }
   }
 
