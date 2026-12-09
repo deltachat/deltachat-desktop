@@ -103,6 +103,22 @@ test.describe('keyboard shortcuts', () => {
   })
 })
 
+test('PageDown opens first chat if no chat is selected', async () => {
+  await page.getByLabel('Chats').getByRole('tab').first().click()
+  await page.keyboard.press('Escape')
+  await expect(
+    page.getByLabel('Chats').getByRole('tab', { selected: true })
+  ).toHaveCount(0)
+
+  await page.keyboard.press('ControlOrMeta+PageDown')
+  await expect(
+    page
+      .getByLabel('Chats')
+      .getByRole('tab', { selected: true })
+      .and(page.getByLabel('Chats').getByRole('tab').first())
+  ).toHaveCount(1)
+})
+
 test('Ctrl + Alt + PageUp/PageDown to switch accounts', async () => {
   const accs = page.getByLabel('Switch Profile').getByRole('tab')
   async function expectSelected(ind: number) {
