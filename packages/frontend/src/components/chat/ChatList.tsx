@@ -293,7 +293,14 @@ export default function ChatList(props: {
     queryStr,
   ])
 
-  const selectFirstChat = () => selectChat(accountId, chatListIds[0])
+  const selectFirstChat = () => {
+    const id = chatListIds.find(id => id > C.DC_CHAT_ID_LAST_SPECIAL)
+    if (id == undefined) {
+      log.info("can't select a chat: no regular chats in the list")
+      return
+    }
+    selectChat(accountId, id)
+  }
 
   // KeyboardShortcuts ---------
   useKeyBindingAction(KeybindAction.ChatList_ScrollToSelectedChat, () =>
