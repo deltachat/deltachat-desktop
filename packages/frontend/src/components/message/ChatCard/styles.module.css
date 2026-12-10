@@ -1,0 +1,73 @@
+.chatCard {
+  align-items: center;
+  background-color: var(--messageIncomingBg);
+  border-radius: 16px;
+  box-sizing: border-box;
+  color: var(--messageText);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-block: 16px;
+  margin-inline: auto;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding: 20px;
+  text-align: center;
+  user-select: text;
+  width: 340px;
+
+  & p {
+    margin: 0;
+  }
+}
+
+.chatCardAvatar {
+  --local-avatar-font-size: 48px;
+  --local-avatar-size: 80px;
+  --local-avatar-vertical-margin: 0;
+}
+
+.chatCardName {
+  font-size: 20px;
+  font-weight: bold;
+  line-height: 1.25;
+}
+
+.chatCardSummary,
+.chatCardHint {
+  font-size: 14px;
+  opacity: 0.75;
+}
+
+.chatCardDescription {
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 8;
+  display: -webkit-box;
+  flex-shrink: 0;
+  line-clamp: 8;
+  max-width: 100%;
+  overflow: hidden;
+  text-align: start;
+  white-space: pre-wrap;
+}
+
+.chatCardSetDescription {
+  background: none;
+  border: none;
+  color: var(--colorPrimary);
+  cursor: pointer;
+  font-size: 14px;
+  padding: 4px;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.chatCardActions {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
