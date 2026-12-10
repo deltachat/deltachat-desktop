@@ -215,7 +215,7 @@ test('Readd user to group', async () => {
   const userA = getUser(0, existingProfiles)
   const userB = getUser(1, existingProfiles)
   const userC = getUser(2, existingProfiles)
-  const membersWithoutB = ['Me', userC.name]
+  const membersWithoutB = ['You', userC.name]
   await switchToProfile(page, userA.id)
   const chatListItem = page
     .locator('.chat-list .chat-list-item')

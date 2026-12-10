@@ -189,7 +189,7 @@ test('forward message to self-chat (without confirmation)', async () => {
     page
       .locator('.chat-list .chat-list-item')
       .filter({ hasText: 'Saved Messages' })
-  ).toContainText('Me: Forwarded: Test')
+  ).toContainText('You: Forwarded: Test')
 })
 
 test('forward message to another account', async () => {

@@ -64,7 +64,7 @@ test('export all profiles into the chosen directory', async () => {
   await page.getByRole('button', { name: 'Settings' }).click()
   await page.getByRole('button', { name: 'Chats' }).click()
   await page.getByRole('button', { name: 'Export Backup' }).click()
-  await page.getByRole('button', { name: 'Export all 2 profiles' }).click()
+  await page.getByRole('button', { name: 'Export All 2 Profiles' }).click()
 
   await expect(
     page.getByRole('dialog').filter({ hasText: 'Backup written successfully' })
