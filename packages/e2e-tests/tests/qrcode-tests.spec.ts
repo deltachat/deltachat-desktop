@@ -94,7 +94,6 @@ test('instant onboarding with contact invite link', async ({ browserName }) => {
     'confirm-qr-code',
     'add-account-button',
     'create-account-button',
-    'other-login-button',
     'scan-qr-login',
     'paste',
   ])
@@ -133,7 +132,6 @@ test('instant onboarding with withdrawn and revived invite link', async ({
   await clickThroughTestIds(page, [
     'add-account-button',
     'create-account-button',
-    'other-login-button',
     'scan-qr-login',
     'paste',
   ])
@@ -159,7 +157,6 @@ test('instant onboarding with withdrawn and revived invite link', async ({
     'confirm-qr-code',
     'add-account-button',
     'create-account-button',
-    'other-login-button',
     'scan-qr-login',
     'paste',
   ])
@@ -209,8 +206,10 @@ test('onboarding with manual credentials', async ({ browserName }) => {
   await expect(nameInput).toBeVisible()
   await nameInput.fill(newUsername)
 
-  await page.getByTestId('other-login-button').click()
-  await page.getByTestId('manual-email-login').click()
+  await page.getByRole('button', { name: 'More Options' }).click()
+  await page
+    .getByRole('menuitem', { name: 'Use Classic Email as Relay' })
+    .click()
   await page.locator('#addr').fill(address)
   await page.locator('#password').fill(password)
   await page.getByTestId('login-with-credentials').click()
@@ -284,7 +283,6 @@ test('wrong qr code for onboarding shows error message', async ({
 
   await clickThroughTestIds(page, [
     'create-account-button',
-    'other-login-button',
     'scan-qr-login',
     'paste',
   ])
@@ -373,7 +371,6 @@ test('instant onboarding fails with withdrawn group invite link', async ({
   await clickThroughTestIds(page, [
     'add-account-button',
     'create-account-button',
-    'other-login-button',
     'scan-qr-login',
     'paste',
   ])
@@ -429,7 +426,6 @@ test('instant onboarding works with DCLOGIN qr code', async ({
   await clickThroughTestIds(page, [
     'add-account-button',
     'create-account-button',
-    'other-login-button',
     'scan-qr-login',
     'paste',
   ])

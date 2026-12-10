@@ -15,7 +15,8 @@ import { Screens } from '../../../ScreenController'
 
 import styles from './styles.module.scss'
 import useDialog from '../../../hooks/dialog/useDialog'
-import UseOtherServerDialog from './UseOtherServerDialog'
+import QrCodeScanner from '../../dialogs/QrCodeScanner'
+import { SCAN_CONTEXT_TYPE } from '../../../hooks/useProcessQr'
 import { BackendRemote } from '../../../backend-com'
 
 import { ContextMenuContext } from '../../../contexts/ContextMenuContext'
@@ -38,6 +39,7 @@ const PRIVACY_POLICY_URL = `https://delta.chat/gdpr`
 function buildContextMenu(
   openDialog: OpenDialog,
   tx: (key: TranslationKey) => string,
+  onManualSetupClick: () => void,
   isTeamProfile: boolean,
   setIsTeamProfile: (newValue: boolean) => void
 ): ContextMenuItem[] {
@@ -51,6 +53,10 @@ function buildContextMenu(
         })
       },
       dataTestid: 'proxy-context-menu-item',
+    },
+    {
+      label: tx('manual_account_setup_option'),
+      action: onManualSetupClick,
     },
     isTeamProfile
       ? {
@@ -78,8 +84,8 @@ function buildContextMenu(
 }
 
 /**
- * Sub component of WelcomeScreen to set a Displayname to create an account
- * or open a dialog with some options to use another server
+ * Sub component of WelcomeScreen to set a Displayname to create an account,
+ * scan invitation code, or log in with classic email.
  *
  * This is part of the instantOnboarding flow, that means possibly
  * the user comes here after having scanned a QR code of type
@@ -118,9 +124,14 @@ export default function InstantOnboardingScreen({
       MouseEvent
     >
   ) => {
+    const onManualSetupClick = () => {
+      saveDisplayName()
+      changeScreen(Screens.Login)
+    }
     const items = buildContextMenu(
       openDialog,
       tx,
+      onManualSetupClick,
       isTeamProfile,
       setIsTeamProfile
     )
@@ -214,9 +225,11 @@ export default function InstantOnboardingScreen({
     }
   }
 
-  const showOtherOptions = () => {
+  const onScanQRCode = () => {
     saveDisplayName()
-    openDialog(UseOtherServerDialog)
+    openDialog(QrCodeScanner, {
+      scanContext: SCAN_CONTEXT_TYPE.OTHER_SERVER,
+    })
   }
 
   const onClickBack = () => {
@@ -283,10 +296,10 @@ export default function InstantOnboardingScreen({
               </Button>
               <Button
                 className={styles.welcomeScreenButton}
-                onClick={showOtherOptions}
-                data-testid='other-login-button'
+                onClick={onScanQRCode}
+                data-testid='scan-qr-login'
               >
-                {tx('instant_onboarding_show_more_instances')}
+                {tx('scan_invitation_code')}
               </Button>
             </div>
           </form>

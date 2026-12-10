@@ -103,7 +103,6 @@ test('Invite new user to group', async ({ browserName }) => {
   await clickThroughTestIds(page, [
     'add-account-button',
     'create-account-button',
-    'other-login-button',
     'scan-qr-login',
     'paste',
   ])

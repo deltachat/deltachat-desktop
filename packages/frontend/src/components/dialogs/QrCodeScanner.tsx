@@ -10,7 +10,7 @@ import { SCAN_CONTEXT_TYPE } from '../../hooks/useProcessQr'
 /**
  * used to scan a QR code in other context
  * than the invitation qr code dialog
- * - UseOtherServerDialog
+ * - InstantOnboardingScreen
  */
 export default function QrCodeScanner({
   onClose,
