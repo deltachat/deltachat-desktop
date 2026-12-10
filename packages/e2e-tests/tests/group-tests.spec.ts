@@ -15,6 +15,7 @@ import {
   test,
   createGroupChat,
   createChat,
+  selectChat,
 } from '../playwright-helper.js'
 
 test.describe.configure({
@@ -215,7 +216,7 @@ test('Readd user to group', async () => {
   const userA = getUser(0, existingProfiles)
   const userB = getUser(1, existingProfiles)
   const userC = getUser(2, existingProfiles)
-  const membersWithoutB = ['Me', userC.name]
+  const membersWithoutB = ['You', userC.name]
   await switchToProfile(page, userA.id)
   const chatListItem = page
     .locator('.chat-list .chat-list-item')
@@ -595,4 +596,89 @@ test('Go to 1:1 chat with a member', async () => {
   await expect(
     page.getByLabel('Chats').getByRole('tab', { selected: true })
   ).toContainText(userB.name)
+})
+
+test.describe('chat card', () => {
+  const editedGroupName = groupName + ' edited'
+  const getCard = (name: string) =>
+    page.getByRole('region', { name, exact: true })
+
+  test('add members and invite from the group card', async () => {
+    const userA = existingProfiles[0]
+    const userB = existingProfiles[1]
+    await switchToProfile(page, userA.id)
+
+    await selectChat(page, userB.name)
+    await expect(getCard(userB.name)).toContainText('No chats in common')
+
+    await selectChat(page, editedGroupName)
+    const card = getCard(editedGroupName)
+    await expect(card).toContainText('Group · 2 members')
+    await expect(card).toContainText('All members can add and remove others.')
+
+    await card
+      .getByRole('button', { name: 'Invite via Link or QR code' })
+      .click()
+    await expect(page.getByTestId('group-invite-qr')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+
+    await card.getByRole('button', { name: 'Add Members' }).click()
+    const addMemberDialog = page.getByTestId('add-member-dialog')
+    await addMemberDialog
+      .locator('.contact-list-item')
+      .filter({ hasText: userB.name })
+      .first()
+      .click()
+    await addMemberDialog.getByTestId('ok').click()
+    await expect(card).toContainText('Group · 3 members')
+
+    await selectChat(page, userB.name)
+    await expect(getCard(userB.name)).toContainText(
+      `You are both members of ${editedGroupName}`
+    )
+  })
+
+  test('set the description from the group card', async () => {
+    const userA = existingProfiles[0]
+    const userC = existingProfiles[2]
+    const lines = Array.from({ length: 12 }, (_, i) => `Card line ${i + 1}`)
+    await switchToProfile(page, userA.id)
+    await selectChat(page, editedGroupName)
+
+    const card = getCard(editedGroupName)
+    await card.getByRole('button', { name: 'Add description' }).click()
+    const descriptionInput = page
+      .getByRole('dialog')
+      .getByRole('textbox', { name: 'Description' })
+    await expect(descriptionInput).toBeFocused()
+    await descriptionInput.fill(lines.join('\n'))
+    await page.getByTestId('ok').click()
+
+    const description = card
+      .locator('[dir="auto"]')
+      .filter({ hasText: lines[0] })
+    await expect(description).toBeVisible()
+    await expect(
+      card.getByRole('button', { name: 'Add description' })
+    ).toHaveCount(0)
+    // Only the first 8 of the 12 lines are shown
+    const visibleRatio = await description.evaluate(
+      el => el.clientHeight / el.scrollHeight
+    )
+    expect(visibleRatio).toBeCloseTo(8 / 12, 1)
+
+    await switchToProfile(page, userC.id)
+    await selectChat(page, editedGroupName)
+    await expect(card).toContainText(lines[0])
+  })
+
+  test('is not shown in "Saved Messages"', async () => {
+    await switchToProfile(page, existingProfiles[0].id)
+    await page.getByTestId('chat-self-talk').click()
+    await expect(
+      page.getByRole('heading', { name: 'Saved Messages' })
+    ).toHaveCount(1)
+    await expect(getCard('Saved Messages')).toHaveCount(0)
+  })
 })

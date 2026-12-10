@@ -18,6 +18,7 @@
     <string name="custom">Egyéni</string>
     <string name="none">Semmi</string>
     <string name="automatic">Automatikus</string>
+    <!-- Adjective, used as an option e.g. for "Certificate Checks" -->
     <string name="strict">Szigorú</string>
     <string name="open">Megnyitás</string>
     <string name="download">Letöltés</string>
@@ -32,6 +33,7 @@
     <string name="emoji">Emodzsi</string>
     <string name="attachment">Melléklet</string>
     <string name="back">Vissza</string>
+    <!-- Verb, short for e.g. "Close a Window/View/Toolbar" similar to the "X" close button -->
     <string name="close">Bezárás</string>
     <string name="close_window">Ablak bezárása</string>
     <string name="forward">Továbbítás</string>
@@ -120,18 +122,22 @@
         <item quantity="one">%d órája</item>
         <item quantity="other">%d órája</item>
     </plurals>
+    <!-- Title of a search result. The placeholder will be replaced by the number of chats found. -->
     <plurals name="n_chats">
         <item quantity="one">%d beszélgetés</item>
         <item quantity="other">%d csevegés</item>
     </plurals>
+    <!-- Title of a search result. The placeholder will be replaced by the number of contacts found. -->
     <plurals name="n_contacts">
         <item quantity="one">%d névjegy</item>
         <item quantity="other">%d névjegy</item>
     </plurals>
+    <!-- Title of a search result. The placeholder will be replaced by the number of messages found. -->
     <plurals name="n_messages">
         <item quantity="one">%d üzenet</item>
         <item quantity="other">%d üzenet</item>
     </plurals>
+    <!-- Title of reaction summary view. The placeholder will be replaced by the number of reactions. -->
     <plurals name="n_reactions">
         <item quantity="one">%d reakció</item>
         <item quantity="other">%d reakció</item>
@@ -168,6 +174,7 @@
     <string name="forwarded_by">Továbbítva %1$s által</string>
     <string name="video">Videó</string>
     <string name="documents">Dokumentumok</string>
+    <!-- Noun, used e.g. for headlines in profiles  -->
     <string name="contact">Névjegy</string>
     <string name="bot">Bot</string>
     <string name="camera">Kamera</string>
@@ -259,9 +266,10 @@
     <string name="menu_message_details">Üzenetinformáció</string>
     <string name="menu_copy_to_clipboard">Másolás a vágólapra</string>
     <string name="share_invite_link">Meghívási hivatkozás megosztása</string>
+    <!-- deprecated -->
     <string name="share_invite_link_explain">Ezen a hivatkozáson keresztül bárki megtekintheti az Ön profilját, és csevegést kezdeményezhet Önnel. Csak olyan emberekkel ossza meg, akikben megbízik.</string>
     <string name="invite_friends">Partnerek meghívása</string>
-    <!-- %1$s is replaced by the user's invitation link ("https://i.delta.chat/...") -->
+    <!-- %1$s is replaced by the user's invite link ("https://i.delta.chat/...") -->
     <string name="invite_friends_text">Lépjen kapcsolatba velem a Delta Chaten:\n%1$s</string>
     <string name="menu_copy_selection_to_clipboard">Kiválasztott(ak) másolása</string>
     <string name="menu_copy_link_to_clipboard">Hívatkozás másolása</string>
@@ -416,6 +424,7 @@
     <string name="chat_no_chats_yet_title">Nincsenek csevegések.\nÉrintse meg a „+” gombot egy új csevegés indításához.</string>
     <string name="chat_all_archived">Az összes csevegés archiválva van.\nÉrintse meg a „+” gombot egy új csevegés indításához.</string>
     <string name="chat_share_with_title">Megosztás vele:</string>
+    <!-- Noun, shown as a placeholder for the message input bar (so if the user has not typed a message yet) -->
     <string name="chat_input_placeholder">Üzenet…</string>
     <string name="chat_archived_label">Archivált</string>
     <string name="chat_request_label">Kérés</string>
@@ -469,10 +478,12 @@
     <string name="group_create_button">Csoport készítése</string>
     <string name="group_add_members">Tagok hozzáadása</string>
     <string name="group_self_not_in_group">A csoport tagjának kell lennie, ahhoz, hogy ezt megtehesse.</string>
+    <!-- deprecated -->
     <string name="profile_encryption">Titkosítás</string>
     <string name="profile_shared_chats">Közös csevegések</string>
     <!-- Separator between the list of actual members and past members -->
     <string name="past_members">Már nem tagok</string>
+    <!-- deprecated, use string "contact" -->
     <string name="tab_contact">Névjegy</string>
     <string name="tab_group">Csoport</string>
     <string name="tab_gallery">Galéria</string>
@@ -636,8 +647,6 @@
     <string name="pref_outgoing_worse">Rosszabb minőség, kis méret</string>
     <string name="pref_vibrate">Rezgés</string>
     <string name="pref_screen_security">Képernyőbiztonság</string>
-    <!-- Translators: Must indicate that there is no guarantee as the system may not honor our request. -->
-    <string name="pref_screen_security_explain">Képernyőképek készítésének megakadályozása a futó alkalmazások listájában és az alkalmazáson belül</string>
     <string name="pref_screen_security_please_restart_hint">A képernyő biztonsági beállításának alkalmazásához indítsa újra az alkalmazást.</string>
     <string name="pref_notifications">Értesítések</string>
     <string name="pref_mention_notifications">Említések</string>
@@ -676,6 +685,7 @@
     <string name="pref_backup_export_this">Ezen profil exportálása</string>
     <!-- the placeholder will be replaced by the number of profiles to export; the number is always larger than 1 -->
     <string name="pref_backup_export_all">Az összes (%1$d) profil exportálása</string>
+    <!-- deprecated, use pref_backup_export_this instead -->
     <string name="pref_backup_export_start_button">Biztonsági mentés készítése</string>
     <string name="pref_backup_written_to_x">A biztonsági mentés sikeresen létrehozva itt: „%1$s”.</string>
     <!-- No need to translate "Wallpaper" literally. Chose what is common in your language for a "Wallpaper" or a "Background". Avoid adding the term "image" here, as the "Wallpaper" may also be just a single color. -->
@@ -852,7 +862,6 @@
     <string name="qrshow_join_contact_title">QR-kód-meghívó</string>
     <!-- This text is shown inside the "QR code card" with very limited space; please formulate the text as short as possible therefore. The placeholder will be replaced by the profile name eg. "Scan to chat with Alice" -->
     <string name="qrshow_join_contact_hint">QR-kód beolvasása a csevegéshez vele: „%1$s”</string>
-    <string name="qrshow_join_contact_no_connection_toast">Nincs internetkapcsolat, nem lehet elvégezni a QR-kód beállítását.</string>
     <string name="set_name_and_avatar_explain">Adjon meg egy olyan nevet, amelyet a partnerei felismernek. Beállíthat egy profilképet is.</string>
     <string name="please_enter_name">Adjon meg egy nevet.</string>
     <string name="qraccount_qr_code_cannot_be_used">A beolvasott QR-kód nem használható új profil beállítására.</string>

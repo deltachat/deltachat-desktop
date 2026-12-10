@@ -269,6 +269,30 @@ test('add channel description and verify subscriber sees it', async () => {
   await page.keyboard.press('Escape')
 })
 
+test('chat card of owner and subscriber', async () => {
+  const card = page.getByRole('region', { name: channelName, exact: true })
+  const inviteButton = card.getByRole('button', {
+    name: 'Invite via Link or QR code',
+  })
+
+  await switchToProfile(page, existingProfiles[0].id)
+  await selectChat(page, channelName)
+  await expect(card).toContainText(/Channel · \d+ subscriber/)
+  await expect(card).toContainText('This is a test channel description')
+  await expect(card).toContainText('Add members by sending them an invite.')
+  await expect(card.getByRole('button')).toHaveCount(1)
+  await inviteButton.click()
+  await expect(page.getByTestId('group-invite-qr')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+
+  await switchToProfile(page, existingProfiles[1].id)
+  await selectChat(page, channelName)
+  await expect(card).toContainText('This is a test channel description')
+  await expect(card).not.toContainText('subscriber')
+  await expect(card.getByRole('button')).toHaveCount(0)
+})
+
 /** Opens the reactions dialog of `message` */
 async function openReactionsDialog(page: Page, message: Locator) {
   await message.getByRole('button', { name: 'More Info' }).click()
@@ -349,7 +373,7 @@ test.describe('channel reactions', () => {
 
     const dialog = await openReactionsDialog(page, message())
 
-    await expect(dialog).toHaveText('1 reaction' + '😂 1')
+    await expect(dialog).toHaveText('1 Reaction' + '😂 1')
     await expect(dialog.getByRole('menuitemradio')).toHaveText(['😂 1'])
     // Subscribers don't get to know who reacted with what, so the rows are
     // the accumulated counts and not the contacts, which would be clickable
@@ -370,7 +394,7 @@ test.describe('channel reactions', () => {
 
     const dialog = await openReactionsDialog(page, message())
 
-    await expect(dialog).toHaveText('1 reaction' + '😂 1')
+    await expect(dialog).toHaveText('1 Reaction' + '😂 1')
     await expect(dialog.getByRole('menuitemradio')).toHaveText(['😂 1'])
     await expect(dialog.getByRole('button')).toHaveCount(1)
     await expect(dialog.getByRole('listitem')).not.toBeVisible()

@@ -18,6 +18,7 @@
     <string name="custom">Aangepast</string>
     <string name="none">Geen</string>
     <string name="automatic">Automatisch</string>
+    <!-- Adjective, used as an option e.g. for "Certificate Checks" -->
     <string name="strict">Strikt</string>
     <string name="open">Openen</string>
     <string name="download">Downloaden</string>
@@ -34,6 +35,7 @@
     <string name="emoji">Emoji</string>
     <string name="attachment">Bijlage</string>
     <string name="back">Terug</string>
+    <!-- Verb, short for e.g. "Close a Window/View/Toolbar" similar to the "X" close button -->
     <string name="close">Sluiten</string>
     <string name="close_window">Venster sluiten</string>
     <string name="forward">Doorsturen</string>
@@ -54,6 +56,8 @@
     <string name="muted">Genegeerd</string>
     <string name="ephemeral_messages">Verdwijnende berichten</string>
     <string name="ephemeral_messages_hint">Deze instellingen zijn van toepassing op alle deelnemers. Ze kunnen berichten kopiëren, opslaan of doorsturen middels andere e-mailapps.</string>
+    <!-- Apply setting as "Disappearing Messages" for everyone -->
+    <string name="set_for_everyone">Instellen voor iedereen</string>
     <string name="save">Opslaan</string>
     <string name="chat">Gesprek</string>
     <string name="media">Media</string>
@@ -160,18 +164,22 @@
         <item quantity="one">%d uur</item>
         <item quantity="other">%d uur</item>
     </plurals>
+    <!-- Title of a search result. The placeholder will be replaced by the number of chats found. -->
     <plurals name="n_chats">
         <item quantity="one">%d gesprek</item>
         <item quantity="other">%d gesprekken</item>
     </plurals>
+    <!-- Title of a search result. The placeholder will be replaced by the number of contacts found. -->
     <plurals name="n_contacts">
         <item quantity="one">%d contactpersoon</item>
         <item quantity="other">%d contactpersonen</item>
     </plurals>
+    <!-- Title of a search result. The placeholder will be replaced by the number of messages found. -->
     <plurals name="n_messages">
         <item quantity="one">%d bericht</item>
         <item quantity="other">%d berichten</item>
     </plurals>
+    <!-- Title of reaction summary view. The placeholder will be replaced by the number of reactions. -->
     <plurals name="n_reactions">
         <item quantity="one">%d reactie</item>
         <item quantity="other">%d reacties</item>
@@ -212,6 +220,7 @@
     <string name="forwarded_by">Doorgestuurd door %1$s</string>
     <string name="video">Video</string>
     <string name="documents">Documenten</string>
+    <!-- Noun, used e.g. for headlines in profiles  -->
     <string name="contact">Contactpersoon</string>
     <string name="bot">Bot</string>
     <string name="camera">Camera</string>
@@ -245,6 +254,18 @@
     <string name="webxdc_store_url">Appkiezer-url</string>
     <string name="webxdc_store_url_explain">Stel in om apps te kiezen vanaf een url in plaats van de standaard appkiezer</string>
     <string name="webxdc_draft_hint">Druk op ‘versturen’ om te delen</string>
+    <!-- The placeholder is replaced by the name of a Mini App that wants to have microphone access. -->
+    <string name="webxdc_perm_ask_microphone">Wil je ‘%1$s’ toestemming geven om je microfoon te gebruiken?</string>
+    <!-- The placeholder is replaced by the name of a Mini App that wants to have camera access. -->
+    <string name="webxdc_perm_ask_camera">Wil je ‘%1$s’ toestemming geven om je camera te gebruiken?</string>
+    <!-- The placeholder is replaced by the name of a Mini App that wants to have camera and microphone access. -->
+    <string name="webxdc_perm_ask_camera_microphone">Wil je ‘%1$s’ toestemming geven om je camera en microfoon te gebruiken?</string>
+    <!-- The placeholder is replaced by the name of a Mini App that wants to have access to the current location. -->
+    <string name="webxdc_perm_ask_location">Wil je ‘%1$s’ toestemming geven om je locatie op te vragen?</string>
+    <!-- The placeholder is replaced by the name of a Mini App that wants to have access to motion/orientation sensors. -->
+    <string name="webxdc_perm_ask_sensors">Wil je ‘%1$s’ toestemming geven om je bewegingssensors te gebruiken?</string>
+    <string name="webxdc_perm_denied_settings">Delta Chat heeft geen toestemming. Open de Android-instellingen en verleen de benodigde rechten.</string>
+    <string name="webxdc_perm_reset">Rechten intrekken</string>
     <string name="home">Overzicht</string>
     <string name="games">Games</string>
     <string name="tools">Hulpmiddelen</string>
@@ -321,9 +342,12 @@
     <string name="menu_message_details">Berichtinformatie</string>
     <string name="menu_copy_to_clipboard">Kopiëren naar klembord</string>
     <string name="share_invite_link">Uitnodigingslink versturen</string>
+    <!-- deprecated -->
     <string name="share_invite_link_explain">Iedereen die deze link ontvangt kan je profiel bekijken en een gesprek met je starten. Deel hem daarom alleen met mensen die je vertrouwt.</string>
+    <!-- Shown when sharing an invite link to a contact, group or channel. Keep it short and friendly; the point is not to post the link publicly, e.g. to avoid spam -->
+    <string name="share_invite_link_hint">Alleen delen met personen die je kent</string>
     <string name="invite_friends">Vrienden uitnodigen</string>
-    <!-- %1$s is replaced by the user's invitation link ("https://i.delta.chat/...") -->
+    <!-- %1$s is replaced by the user's invite link ("https://i.delta.chat/...") -->
     <string name="invite_friends_text">Neem contact met me op via Delta Chat:\n%1$s</string>
     <string name="menu_copy_selection_to_clipboard">Selectie kopiëren</string>
     <string name="menu_copy_link_to_clipboard">Link kopiëren</string>
@@ -344,6 +368,8 @@
     <string name="show_in_chat">Tonen in bijbehorend gesprek</string>
     <string name="show_app_in_chat">App tonen in gesprek</string>
     <string name="menu_share">Delen</string>
+    <!-- "to allow," for example a permission -->
+    <string name="allow">Toestaan</string>
     <!-- Verb "to block sth." usually a mailing list or a contact, not a noun -->
     <string name="block">Blokkeren</string>
     <string name="menu_block_contact">Contactpersoon blokkeren</string>
@@ -528,6 +554,7 @@
     <string name="chat_no_chats_yet_title">Er zijn nog geen gesprekken.\nDruk op ‘+’ om een gesprek te beginnen.</string>
     <string name="chat_all_archived">Alle gesprekken zijn gearchiveerd.\nDruk op ‘+’ om een gesprek te beginnen.</string>
     <string name="chat_share_with_title">Delen met…</string>
+    <!-- Noun, shown as a placeholder for the message input bar (so if the user has not typed a message yet) -->
     <string name="chat_input_placeholder">Bericht</string>
     <string name="chat_archived_label">Gearchiveerd</string>
     <string name="chat_request_label">Verzoek</string>
@@ -543,6 +570,21 @@
     <string name="attachment_failed_to_load">De bijlage kan niet worden geladen</string>
     <!-- For recording Voice messages: Description for the "Lock" button allowing to lift the thumb from the record button while recording continues -->
     <string name="lock_recording">Opname vergrendelen</string>
+
+    <!-- For the "cards" shown atop of chats -->
+    <string name="chat_card_group_explain">Alle deelnemers kunnen anderen toevoegen en verwijderen.</string>
+    <string name="chat_card_channel_explain">Voeg deelnemers toe door ze een uitnodiging te sturen.</string>
+    <!-- For one-to-one chats, showing information about groups in common -->
+    <string name="chat_card_no_shared_chats">Er zijn geen gemeenschappelijke gesprekken</string>
+    <!-- The placeholder will be replaced by a group name -->
+    <string name="chat_card_shared_chats">Jullie nemen beiden deel aan ‘%1$s’</string>
+    <!-- The first placeholder will be replaced by a group name, the second one by the number of other chats in common -->
+    <plurals name="chat_card_shared_chats_and_more">
+        <item quantity="one">Jullie nemen beiden deel aan ‘%1$s’ en %2$d ander gesprek</item>
+        <item quantity="other">Jullie nemen beiden deel aan ‘%1$s’ en %2$d andere gesprekken</item>
+    </plurals>
+    <string name="chat_card_set_description">Beschrijving toevoegen</string>
+    <string name="invite_via_link_or_qr_code">Uitnodigen met link of QR-code</string>
 
     <!-- mailing lists -->
     <string name="mailing_list">Mailinglijst</string>
@@ -584,10 +626,12 @@
     <string name="please_enter_chat_name">Voer een naam in.</string>
     <string name="group_add_members">Deelnemers toevoegen</string>
     <string name="group_self_not_in_group">Om deze actie uit te kunnen voeren moet je deelnemen aan de groep.</string>
+    <!-- deprecated -->
     <string name="profile_encryption">Versleuteling</string>
     <string name="profile_shared_chats">Gemeenschappelijke gesprekken</string>
     <!-- Separator between the list of actual members and past members -->
     <string name="past_members">Voormalige deelnemers</string>
+    <!-- deprecated, use string "contact" -->
     <string name="tab_contact">Contactpersoon</string>
     <string name="tab_group">Groep</string>
     <string name="tab_gallery">Galerij</string>
@@ -778,8 +822,7 @@
     <string name="pref_outgoing_worse">Lagere kwaliteit, kleinere bestanden</string>
     <string name="pref_vibrate">Trillen</string>
     <string name="pref_screen_security">Schermbeveiliging</string>
-    <!-- Translators: Must indicate that there is no guarantee as the system may not honor our request. -->
-    <string name="pref_screen_security_explain">Geen schermfoto\'s tonen op de ‘recent’-lijst en binnen de app</string>
+    <string name="pref_screen_security_explain">Schermfoto\'s blokkeren en voorkomen dan AI-assistenten je berichten uitlezen</string>
     <string name="pref_screen_security_please_restart_hint">Herstart de app om de wijzigingen toe te passen.</string>
     <string name="pref_notifications">Meldingen</string>
     <string name="pref_mention_notifications">Vermeldingen</string>
@@ -823,7 +866,8 @@
     <string name="pref_backup_export_explain">Met een reservekopie kun je een nieuwe installatie instellen op dit of een ander apparaat.\n\nEen reservekopie bevat alle berichten, contactpersonen, gesprekken en je eind-tot-eindversleuteling. Bewaar het reservekopiebestand op een veilige plaats of verwijder het zo snel mogelijk.</string>
     <string name="pref_backup_export_this">Profiel exporteren</string>
     <!-- the placeholder will be replaced by the number of profiles to export; the number is always larger than 1 -->
-    <string name="pref_backup_export_all">%1$d accounts exporteren</string>
+    <string name="pref_backup_export_all">Alle %1$d profielen exporteren</string>
+    <!-- deprecated, use pref_backup_export_this instead -->
     <string name="pref_backup_export_start_button">Reservekopie maken</string>
     <string name="pref_backup_written_to_x">De reservekopie is opgeslagen in ‘%1$s’.</string>
     <!-- No need to translate "Wallpaper" literally. Chose what is common in your language for a "Wallpaper" or a "Background". Avoid adding the term "image" here, as the "Wallpaper" may also be just a single color. -->
@@ -1029,7 +1073,8 @@
     <string name="qrshow_join_contact_title">QR-uitnodigingscode</string>
     <!-- This text is shown inside the "QR code card" with very limited space; please formulate the text as short as possible therefore. The placeholder will be replaced by the profile name eg. "Scan to chat with Alice" -->
     <string name="qrshow_join_contact_hint">Scan dit om een gesprek te beginnen met %1$s</string>
-    <string name="qrshow_join_contact_no_connection_toast">Geen internetverbinding; kan QR-codes niet instellen.</string>
+    <!-- Shown below the QR code, followed by the button "Share Invite Link". Stay short. Not being able to scan a QR code is not an error, so make sure this does not sound like a failed attempt; it may also mean the other person has no camera or is not nearby. No need to translate word by word - "Can't scan?" would also be sufficient. By the title and the QR code there is a lot of context to the user already -->
+    <string name="qrshow_cant_scan_code">Lukt het niet om de code te scannen?</string>
     <string name="set_name_and_avatar_explain">Kies een naam die herkenbaar is voor je contactpersonen en, desgewenst, een profielfoto.</string>
     <string name="please_enter_name">Voer een naam in.</string>
     <string name="qraccount_qr_code_cannot_be_used">De gescande QR-code kan niet worden gebruikt om een nieuw account in te stellen.</string>
@@ -1114,6 +1159,8 @@
     <string name="global_menu_help_about_desktop">Over Delta Chat</string>
     <string name="global_menu_file_open_desktop">Delta Chat openen</string>
     <string name="global_menu_minimize_to_tray">Minimaliseren</string>
+    <!-- Used as a menu title, stay short! Something as "To the Background" (e.g. german "In den Hintergrund") will work as well. Move a Mini App to the background (e.g. to a notification, picture-in-picture or dynamic island) so that the user can use other parts of Delta Chat and return to the Mini App as needed. Note that the app may still be suspended, so avoid "Run in Background" -->
+    <string name="move_to_background">Op achtergrond draaien</string>
     <string name="no_account_selected">Kies een profiel of maak een nieuw profiel aan</string>
     <string name="no_chat_selected_suggestion_desktop">Kies een gesprek of begin een gesprek</string>
     <string name="write_message_desktop">Schrijf een bericht</string>
@@ -1130,6 +1177,8 @@
     <string name="export_backup_desktop">Reservekopie exporteren</string>
     <string name="message_detail_sent_desktop">Verstuurd</string>
     <string name="message_detail_received_desktop">Ontvangen</string>
+    <!-- Title for the time, a mini-app has received its last update -->
+    <string name="last_updated">Laatst bijgewerkt</string>
     <string name="menu.view.developer.open.log.folder">Map met logbestanden openen</string>
     <string name="menu.view.developer.open.current.log.file">Huidig logbestand openen</string>
     <string name="explain_desktop_minimized_disabled_tray_pref" tools:ignore="TypographyDashes">Het systeemvakpictogram is uitgeschakeld omdat Delta Chat is gestart met de optie --minimized</string>
