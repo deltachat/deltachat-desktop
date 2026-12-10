@@ -228,7 +228,7 @@ export default function InstantOnboardingScreen({
   const onScanQRCode = () => {
     saveDisplayName()
     openDialog(QrCodeScanner, {
-      scanContext: SCAN_CONTEXT_TYPE.OTHER_SERVER,
+      scanContext: SCAN_CONTEXT_TYPE.ONBOARDING,
     })
   }
 
