@@ -218,10 +218,10 @@ test('send contact as vCard', async () => {
   await page.getByTestId('open-attachment-menu').click()
   await page.getByRole('menuitem', { name: 'Contact' }).click()
 
-  // Select "Me" contact from the dialog
+  // Select "You" contact from the dialog
   const contactDialog = page.getByRole('dialog')
   await expect(contactDialog).toBeVisible()
-  await contactDialog.getByRole('button', { name: 'Me' }).click()
+  await contactDialog.getByRole('button', { name: 'You' }).click()
 
   // Wait for the contact to appear in the draft/composer
   const composerSection = page.getByRole('region', { name: 'Write a message' })
@@ -285,7 +285,7 @@ test('global audio player shows sender and jumps to message', async () => {
 
   const globalPlayer = page.getByRole('region', { name: 'Audio' })
   await expect(
-    globalPlayer.getByRole('button', { name: 'Me', exact: true })
+    globalPlayer.getByRole('button', { name: 'You', exact: true })
   ).toBeVisible()
 
   await switchToProfile(page, userB.id)

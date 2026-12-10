@@ -107,12 +107,12 @@ test.describe('export then import backup', () => {
     // (see "import backup from file" and beforeAll).
     await expect(
       pageA.getByRole('dialog').last().getByRole('button')
-    ).toHaveText(['Cancel', /^Export all \d+ profiles$/, 'Export this profile'])
+    ).toHaveText(['Cancel', /^Export All \d+ Profiles$/, 'Export This Profile'])
 
     // In Electron we would show a directory picker dialog,
     // but in the browser version it's a download.
     const downloadPromise = pageA.waitForEvent('download')
-    await pageA.getByRole('button', { name: 'Export this profile' }).click()
+    await pageA.getByRole('button', { name: 'Export This Profile' }).click()
     // This dialog is also not present on Electron.
     await pageA
       .getByRole('dialog')
@@ -123,7 +123,7 @@ test.describe('export then import backup', () => {
     backupPath = download.path()
 
     await expect(
-      pageA.getByRole('button', { name: 'Export this profile' })
+      pageA.getByRole('button', { name: 'Export This Profile' })
     ).not.toBeVisible()
   })
 

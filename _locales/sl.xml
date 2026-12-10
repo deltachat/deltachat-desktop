@@ -18,6 +18,7 @@
     <string name="custom">Po meri</string>
     <string name="none">Nič</string>
     <string name="automatic">Samodejno</string>
+    <!-- Adjective, used as an option e.g. for "Certificate Checks" -->
     <string name="strict">Strogo</string>
     <string name="open">Odpri</string>
     <string name="download">Prenesi</string>
@@ -32,6 +33,7 @@
     <string name="emoji">Emoji</string>
     <string name="attachment">Priponka</string>
     <string name="back">Nazaj</string>
+    <!-- Verb, short for e.g. "Close a Window/View/Toolbar" similar to the "X" close button -->
     <string name="close">Zapri</string>
     <string name="close_window">Zapri okno</string>
     <string name="forward">Posreduj</string>
@@ -117,30 +119,6 @@
         <item quantity="few">%d ure</item>
         <item quantity="other">%d ur</item>
     </plurals>
-    <plurals name="n_chats">
-        <item quantity="one">%d klepet</item>
-        <item quantity="two">%d pogovora</item>
-        <item quantity="few">%d klepeti</item>
-        <item quantity="other">%d klepetov</item>
-    </plurals>
-    <plurals name="n_contacts">
-        <item quantity="one">%d stik</item>
-        <item quantity="two">%d stika</item>
-        <item quantity="few">%d stiki</item>
-        <item quantity="other">%d stikov</item>
-    </plurals>
-    <plurals name="n_messages">
-        <item quantity="one">%d sporočilo</item>
-        <item quantity="two">%d sporočili</item>
-        <item quantity="few">%d sporočila</item>
-        <item quantity="other">%d sporočil</item>
-    </plurals>
-    <plurals name="n_reactions">
-        <item quantity="one">%d reakcija</item>
-        <item quantity="two">%d reakciji</item>
-        <item quantity="few">%d reakcije</item>
-        <item quantity="other">%d reakcij</item>
-    </plurals>
     <plurals name="n_members">
         <item quantity="one">%d član</item>
         <item quantity="two">%d člana</item>
@@ -160,7 +138,6 @@
         <item quantity="few">%d izbrani</item>
         <item quantity="other">%d izbranih</item>
     </plurals>
-    <string name="self">Jaz</string>
     <string name="draft">Osnutek</string>
     <string name="image">Slika</string>
     <!-- Used in summaries as "Draft: Reply", similar as "Draft: Image". Use a noun here, not a verb (not: "to reply") -->
@@ -179,6 +156,7 @@
     <string name="forwarded_by">Posredoval/a %1$s</string>
     <string name="video">Video</string>
     <string name="documents">Dokumenti</string>
+    <!-- Noun, used e.g. for headlines in profiles  -->
     <string name="contact">Stik</string>
     <string name="bot">Bot</string>
     <string name="camera">Kamera</string>
@@ -244,7 +222,7 @@
     <string name="menu_delete_chat">Zbriši klepet</string>
     <!-- Command to delete all messages in a chat. The chat itself will not be deleted but will be empty afterwards, so make sure to be different from "Delete Chat" here. "Clear" is a verb here, "Empty Chat" would also be fine (eg. in German "Chat leeren") -->
     <string name="clear_chat">Izbriši vsa sporočila v klepetu</string>
-    <!-- %1$s is replaced by the user's invitation link ("https://i.delta.chat/...") -->
+    <!-- %1$s is replaced by the user's invite link ("https://i.delta.chat/...") -->
     <string name="invite_friends_text">Kontraktiraj me na Delta Chat:\n%1$s</string>
     <string name="menu_reply">Odziv na sporočilo</string>
     <!-- Command to jump to the original message corresponding to a gallery image or document -->
@@ -266,6 +244,7 @@
     <string name="accept_request_first">Najprej sprejmite prošnjo za klepet.</string>
     <string name="search_in_chat">Išči v klepetu</string>
     <string name="search_explain">Išči med klepeti, stiki in sporočili</string>
+    <!-- deprecated, use string "contact" -->
     <string name="tab_contact">Stik</string>
     <string name="tab_group">Skupina</string>
     <string name="tab_gallery">Galerija</string>

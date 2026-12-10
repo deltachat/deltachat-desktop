@@ -349,7 +349,7 @@ test.describe('channel reactions', () => {
 
     const dialog = await openReactionsDialog(page, message())
 
-    await expect(dialog).toHaveText('1 reaction' + '😂 1')
+    await expect(dialog).toHaveText('1 Reaction' + '😂 1')
     await expect(dialog.getByRole('menuitemradio')).toHaveText(['😂 1'])
     // Subscribers don't get to know who reacted with what, so the rows are
     // the accumulated counts and not the contacts, which would be clickable
@@ -370,7 +370,7 @@ test.describe('channel reactions', () => {
 
     const dialog = await openReactionsDialog(page, message())
 
-    await expect(dialog).toHaveText('1 reaction' + '😂 1')
+    await expect(dialog).toHaveText('1 Reaction' + '😂 1')
     await expect(dialog.getByRole('menuitemradio')).toHaveText(['😂 1'])
     await expect(dialog.getByRole('button')).toHaveCount(1)
     await expect(dialog.getByRole('listitem')).not.toBeVisible()
