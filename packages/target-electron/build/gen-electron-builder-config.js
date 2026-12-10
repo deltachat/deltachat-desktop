@@ -1,5 +1,5 @@
 //@ts-check
-import { writeFileSync, readFileSync } from 'fs'
+import { writeFileSync, readFileSync, chmodSync } from 'fs'
 import { join, dirname } from 'path'
 import { fileURLToPath } from 'url'
 
@@ -238,6 +238,23 @@ build['deb'] = {
     'libuuid1',
     'libsecret-1-0',
   ],
+}
+
+// The .deb ships the entry for our apt repository, so installing a downloaded
+// .deb also brings updates via apt. fpm marks files in /etc as conffiles: dpkg
+// updates the entry (e.g. with a new signing key), but keeps changes by the user.
+if (!previewBuild) {
+  const aptSources = join(__dirname, 'deb/deltachat-desktop.sources')
+  // fpm keeps the file mode, which for a git checkout depends on the umask
+  chmodSync(aptSources, 0o644)
+  //@ts-ignore
+  build.deb.fpm = [
+    `${aptSources}=/etc/apt/sources.list.d/deltachat-desktop.sources`,
+  ]
+  // Older versions don't support a key inside of Signed-By and then refuse to
+  // read any package source, which breaks apt for the whole system.
+  //@ts-ignore
+  build.deb.depends.push('apt (>= 2.3.10)')
 }
 
 build['win'] = {

@@ -1,0 +1,26 @@
+# Installed by the deltachat-desktop package, so that it is updated via apt.
+# If you delete this file, package updates do not add it again without asking.
+# It stays when the package is removed, "apt purge deltachat-desktop" deletes it.
+# Include: restricts this repository to the deltachat-desktop package
+# (apt 3.1 and newer, older versions ignore it).
+Types: deb
+URIs: https://download.delta.chat/desktop/
+Suites: stable
+Components: main
+Include: deltachat-desktop
+Signed-By:
+ -----BEGIN PGP PUBLIC KEY BLOCK-----
+ Comment: 63CD 1F81 5BA5 6051 8376  999C 626E 26C8 1695 1308
+ Comment: deltachat-signing@merlinux.eu
+ .
+ xjMEaDSKLBYJKwYBBAHaRw8BAQdAbpU7t0wU34c3csvF60TBF+8NoH+xxew6vpG4
+ zjHdSlrNHWRlbHRhY2hhdC1zaWduaW5nQG1lcmxpbnV4LmV1wo8EEBYIADcCGQEF
+ Amg0iiwCGwMICwkIBwoNDAsFFQoJCAsCFgIBJxYhBGPNH4FbpWBRg3aZnGJuJsgW
+ lRMIAAoJEGJuJsgWlRMIQPoBAMjOBiayYuO2Eukfk1nC05sAOWeuEHuPnFugagMN
+ 4ZjQAQCTS+YU83ydgv38sK6P5DykrrOaJRpxCA8K4xeRAPwlAM44BGg0iiwSCisG
+ AQQBl1UBBQEBB0Au68F0n/3QcRDzr2C3NYba3kCow4HkT/KnQs0YatVGdgMBCAfC
+ eAQYFggAIAUCaDSKLAIbDBYhBGPNH4FbpWBRg3aZnGJuJsgWlRMIAAoJEGJuJsgW
+ lRMIMYAA/3DQ+rGyobJzQjLcXgG3ZZoUe/WqIFZi2kIvG1k4h9uaAP9IwEKD/BmE
+ nHM0/o16fERF1PNx1mqPhUsXYQmUFPmeCg==
+ =isjO
+ -----END PGP PUBLIC KEY BLOCK-----
