@@ -299,11 +299,7 @@ export async function createNewProfile(
     dcAccountLink = `dcaccount:${mailServerUrl satisfies string}//new_email?t=${mailServerToken satisfies string}&n=ci_github`
   }
   await writeClipboard(dcAccountLink)
-  await clickThroughTestIds(page, [
-    'other-login-button',
-    'scan-qr-login',
-    'paste',
-  ])
+  await clickThroughTestIds(page, ['scan-qr-login', 'paste'])
 
   // Wait for the dialog to close, so that the underlying content
   // becomes interactive, otherwise `fill()` might silently do nothing.
