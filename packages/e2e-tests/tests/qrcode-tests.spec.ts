@@ -101,7 +101,9 @@ test('instant onboarding with contact invite link', async ({ browserName }) => {
 
   await createProfileAndJoinChat(userA.name, userNameB, page)
   await expect(
-    page.locator('.chat-list .chat-list-item').filter({ hasText: userA.name })
+    page
+      .locator('.chat-list')
+      .getByRole('tab', { name: userA.name, selected: true })
   ).toHaveCount(1)
 })
 
@@ -385,10 +387,15 @@ test('instant onboarding fails with withdrawn group invite link', async ({
   await page.locator('#displayName').fill(newUserName)
   await page.getByTestId('login-button').click()
 
-  // Wait for the new account to become active
-  const newAccountList = page.locator('.styles_module_account')
-  await expect(newAccountList.last()).toHaveClass(
-    /(^|\s)styles_module_active(\s|$)/
+  await expect(
+    page
+      .locator('.chat-list')
+      .getByRole('tab', { name: groupName, selected: true })
+  ).toHaveCount(1)
+  await expect(
+    page.getByRole('list', { name: 'Messages' }).getByRole('listitem').last()
+  ).toContainText(
+    'Alice invited you to join this group. Waiting for the device of Alice to reply…'
   )
 
   // Switch to userA and verify the new user is NOT in the group
