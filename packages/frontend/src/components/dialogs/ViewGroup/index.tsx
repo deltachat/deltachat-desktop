@@ -90,16 +90,14 @@ export default function ViewGroup(
 }
 
 /**
- * manages changes to the group name, image and members
- * and updates the group in the backend
+ * Loads the group, its description and its contacts,
+ * and keeps them up to date.
  *
  * @param initialGroupState Expected not to be getting updated by the caller
  * as the group changes on the backend.
  */
 const useGroup = (accountId: number, initialGroupState: T.FullChat) => {
   const firstLoad = useRef(true)
-  const { openDialog } = useDialog()
-  const tx = useTranslationFunction()
 
   const groupFetch = useFetch(
     useCallback(
@@ -136,78 +134,6 @@ const useGroup = (accountId: number, initialGroupState: T.FullChat) => {
   const groupDescription = groupDescriptionFetch.lingeringResult?.ok
     ? groupDescriptionFetch.lingeringResult.value
     : null
-
-  /**
-   * Shows `error` to the user, unless it was caused by us not being a member
-   * of the group anymore. Core reports that case with an
-   * `ErrorSelfNotInGroup` event, which is turned into a toast elsewhere,
-   * so a second, less understandable message would only be in the way.
-   */
-  const reportError = useCallback(
-    (description: string, error: unknown) => {
-      log.error(description, error)
-      if (group.chatType === 'Group' && !group.selfInGroup) {
-        return
-      }
-      openDialog(AlertDialog, {
-        message: tx(
-          'error_x',
-          `${description}: ${unknownErrorToString(error)}`
-        ),
-      })
-    },
-    [group.chatType, group.selfInGroup, openDialog, tx]
-  )
-
-  const addMembers = useCallback(
-    async (members: number[]) => {
-      if (!members || members.length === 0) {
-        return
-      }
-
-      try {
-        await Promise.all(
-          members.map(id =>
-            BackendRemote.rpc.addContactToChat(
-              accountId,
-              initialGroupState.id,
-              id
-            )
-          )
-        )
-      } catch (error) {
-        reportError('Failed to modify group members', error)
-        return
-      }
-
-      log.info(
-        `Account ${accountId} added ${members.length} members to group ${initialGroupState.id} (${members.join(
-          ', '
-        )})`
-      )
-    },
-    [reportError, initialGroupState.id, accountId]
-  )
-
-  const removeMember = useCallback(
-    async (userId: number) => {
-      try {
-        await BackendRemote.rpc.removeContactFromChat(
-          accountId,
-          initialGroupState.id,
-          userId
-        )
-      } catch (error) {
-        reportError('Failed to modify group members', error)
-        return
-      }
-
-      log.info(
-        `Account ${accountId} removed member ${userId} from group ${initialGroupState.id})`
-      )
-    },
-    [reportError, initialGroupState.id, accountId]
-  )
 
   const [pastContacts, setPastContacts] = useState<T.Contact[]>([])
 
@@ -299,10 +225,178 @@ const useGroup = (accountId: number, initialGroupState: T.FullChat) => {
     group,
     groupDescription,
     groupContacts,
-    addMembers,
-    removeMember,
     pastContacts,
-    reportError,
+  }
+}
+
+/**
+ * Actions that modify a group or channel, or invite others to it.
+ *
+ * @param groupDescription `null` if not loaded yet
+ */
+export function useGroupActions(
+  accountId: number,
+  group: T.FullChat,
+  groupDescription: string | null
+) {
+  const { openDialog } = useDialog()
+  const tx = useTranslationFunction()
+  const isBroadcast = group.chatType === 'OutBroadcast'
+
+  // We don't allow editing of non encrypted groups (email groups)
+  // i.e. changing name, avatar or recipients
+  // since it cannot be guaranteed that the recipients will adapt
+  // these changes (image is not shown at all in MTAs, group name is
+  // just the subject and recipients are basically just an email
+  // distribution list)
+  const allowEdit = group.canSend && group.isEncrypted
+
+  /**
+   * Shows `error` to the user, unless it was caused by us not being a member
+   * of the group anymore. Core reports that case with an
+   * `ErrorSelfNotInGroup` event, which is turned into a toast elsewhere,
+   * so a second, less understandable message would only be in the way.
+   */
+  const reportError = useCallback(
+    (description: string, error: unknown) => {
+      log.error(description, error)
+      if (group.chatType === 'Group' && !group.selfInGroup) {
+        return
+      }
+      openDialog(AlertDialog, {
+        message: tx(
+          'error_x',
+          `${description}: ${unknownErrorToString(error)}`
+        ),
+      })
+    },
+    [group.chatType, group.selfInGroup, openDialog, tx]
+  )
+
+  const addMembers = useCallback(
+    async (members: number[]) => {
+      if (!members || members.length === 0) {
+        return
+      }
+
+      try {
+        await Promise.all(
+          members.map(id =>
+            BackendRemote.rpc.addContactToChat(accountId, group.id, id)
+          )
+        )
+      } catch (error) {
+        reportError('Failed to modify group members', error)
+        return
+      }
+
+      log.info(
+        `Account ${accountId} added ${members.length} members to group ${group.id} (${members.join(
+          ', '
+        )})`
+      )
+    },
+    [reportError, group.id, accountId]
+  )
+
+  const removeMember = useCallback(
+    async (userId: number) => {
+      try {
+        await BackendRemote.rpc.removeContactFromChat(
+          accountId,
+          group.id,
+          userId
+        )
+      } catch (error) {
+        reportError('Failed to modify group members', error)
+        return
+      }
+
+      log.info(
+        `Account ${accountId} removed member ${userId} from group ${group.id})`
+      )
+    },
+    [reportError, group.id, accountId]
+  )
+
+  const showEditDialog = (options?: { focusDescription?: boolean }) => {
+    if (groupDescription === null) {
+      // just in case the group description is not yet loaded
+      // (it defaults to an empty string)
+      return
+    }
+    openDialog(EditGroupNameDialog, {
+      groupName: group.name,
+      groupDescription,
+      groupImage: group.profileImage,
+      groupColor: group.color,
+      onOk: async (
+        groupName: string,
+        groupDescription: string,
+        groupImage: string | null
+      ) => {
+        const chatId = group.id
+        try {
+          const chat = await BackendRemote.rpc.getBasicChatInfo(
+            accountId,
+            chatId
+          )
+
+          await BackendRemote.rpc.setChatName(accountId, chatId, groupName)
+          await BackendRemote.rpc.setChatDescription(
+            accountId,
+            chatId,
+            groupDescription
+          )
+
+          if (chat.profileImage !== groupImage) {
+            await BackendRemote.rpc.setChatProfileImage(
+              accountId,
+              chatId,
+              groupImage || null
+            )
+          }
+        } catch (error) {
+          reportError(
+            !isBroadcast
+              ? 'Failed to modify group'
+              : 'Failed to modify channel',
+            error
+          )
+        }
+      },
+      isBroadcast,
+      focusDescription: options?.focusDescription,
+    })
+  }
+
+  const showAddMemberDialog = () => {
+    openDialog(AddMemberDialog, {
+      listFlags: C.DC_GCL_ADD_SELF,
+      groupMembers: group.contactIds,
+      onOk: addMembers,
+    })
+  }
+
+  const showQRDialog = async () => {
+    const [qrCode, svg] = await BackendRemote.rpc.getChatSecurejoinQrCodeSvg(
+      accountId,
+      group.id
+    )
+
+    openDialog(ShowQRDialog, {
+      qrCode,
+      qrCodeSVG: svg,
+      groupName: group.name,
+    })
+  }
+
+  return {
+    allowEdit,
+    removeMember,
+    showEditDialog,
+    showAddMemberDialog,
+    showQRDialog,
   }
 }
 
@@ -330,15 +424,18 @@ function ViewGroupInner(
 
   const [memberFilter, setMemberFilter] = useState('')
 
+  const { group, groupDescription, groupContacts, pastContacts } = useGroup(
+    accountId,
+    initialGroupState
+  )
   const {
-    group,
-    groupDescription,
-    groupContacts,
-    pastContacts,
-    addMembers,
+    allowEdit,
     removeMember,
-    reportError,
-  } = useGroup(accountId, initialGroupState)
+    showEditDialog,
+    showAddMemberDialog,
+    showQRDialog,
+  } = useGroupActions(accountId, group, groupDescription)
+  const onClickEdit = () => showEditDialog()
 
   const [showMemberFilter, setShowMemberFilter] = useState(false)
 
@@ -396,87 +493,6 @@ function ViewGroupInner(
     },
     [isBroadcast, openConfirmationDialog, removeMember, tx]
   )
-
-  const onClickEdit = () => {
-    if (groupDescription === null) {
-      // just in case the group description is not yet loaded
-      // (it defaults to an empty string)
-      return
-    }
-    openDialog(EditGroupNameDialog, {
-      groupName: group.name,
-      groupDescription,
-      groupImage: group.profileImage,
-      groupColor: initialGroupState.color,
-      onOk: async (
-        groupName: string,
-        groupDescription: string,
-        groupImage: string | null
-      ) => {
-        const chatId = initialGroupState.id
-        try {
-          const chat = await BackendRemote.rpc.getBasicChatInfo(
-            accountId,
-            chatId
-          )
-
-          await BackendRemote.rpc.setChatName(accountId, chatId, groupName)
-          await BackendRemote.rpc.setChatDescription(
-            accountId,
-            chatId,
-            groupDescription
-          )
-
-          if (chat.profileImage !== groupImage) {
-            await BackendRemote.rpc.setChatProfileImage(
-              accountId,
-              chatId,
-              groupImage || null
-            )
-          }
-        } catch (error) {
-          reportError(
-            !isBroadcast
-              ? 'Failed to modify group'
-              : 'Failed to modify channel',
-            error
-          )
-        }
-      },
-      isBroadcast,
-    })
-  }
-
-  const listFlags = C.DC_GCL_ADD_SELF
-
-  // We don't allow editing of non encrypted groups (email groups)
-  // i.e. changing name, avatar or recipients
-  // since it cannot be guaranteed that the recipients will adapt
-  // these changes (image is not shown at all in MTAs, group name is
-  // just the subject and recipients are basically just an email
-  // distribution list)
-  const allowEdit = !chatDisabled && group.isEncrypted
-
-  const showAddMemberDialog = () => {
-    openDialog(AddMemberDialog, {
-      listFlags,
-      groupMembers: group.contactIds,
-      onOk: addMembers,
-    })
-  }
-
-  const showQRDialog = async () => {
-    const [qrCode, svg] = await BackendRemote.rpc.getChatSecurejoinQrCodeSvg(
-      accountId,
-      initialGroupState.id
-    )
-
-    openDialog(ShowQRDialog, {
-      qrCode,
-      qrCodeSVG: svg,
-      groupName: group.name,
-    })
-  }
 
   const showViewContactDialog = useCallback(
     (contact: T.Contact) => {
@@ -693,6 +709,7 @@ function EditGroupNameDialog({
   groupDescription: initialGroupDescription,
   groupColor,
   groupImage: initialGroupImage,
+  focusDescription = false,
 }: {
   onOk: (
     groupName: string,
@@ -704,6 +721,7 @@ function EditGroupNameDialog({
   groupImage: string | null
   groupColor: string
   isBroadcast?: boolean
+  focusDescription?: boolean
 } & DialogProps) {
   const [groupName, setGroupName] = useState(initialGroupName)
   const groupNameIsInvalid = groupName === ''
@@ -774,6 +792,7 @@ function EditGroupNameDialog({
             <DeltaTextarea
               id='description'
               placeholder={tx('chat_description')}
+              autoFocus={focusDescription}
               value={groupDescription}
               onChange={(
                 event: React.FormEvent<HTMLElement> &

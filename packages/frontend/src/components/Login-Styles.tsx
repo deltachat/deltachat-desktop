@@ -40,6 +40,7 @@ export const DeltaTextarea = React.memo(
       value: any
       placeholder?: string
       disabled?: boolean
+      autoFocus?: boolean
       onChange: (
         event: React.FormEvent<HTMLElement> &
           React.ChangeEvent<HTMLTextAreaElement>
@@ -62,6 +63,14 @@ export const DeltaTextarea = React.memo(
             : props.placeholder}
         </label>
         <textarea
+          ref={el => {
+            // React's `autoFocus` prop doesn't set the HTML attribute, but
+            // `<dialog>` needs it to pick the element to focus when it opens.
+            if (props.autoFocus) {
+              el?.setAttribute('autofocus', '')
+            }
+          }}
+          autoFocus={props.autoFocus}
           onChange={props.onChange}
           value={props.value}
           id={id}
