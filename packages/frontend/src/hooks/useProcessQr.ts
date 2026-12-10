@@ -36,7 +36,7 @@ export const enum SCAN_CONTEXT_TYPE {
   /** default context, no restrictions on QR code types */
   DEFAULT = 'DEFAULT',
   /** onboarding with another server than the default server or contact/group invite code */
-  OTHER_SERVER = 'OTHER_SERVER',
+  ONBOARDING = 'ONBOARDING',
   /** for multi-device setup */
   TRANSFER_BACKUP = 'TRANSFER_BACKUP',
 }
@@ -229,7 +229,7 @@ export default function useProcessQR() {
       if (
         (scanContext === SCAN_CONTEXT_TYPE.TRANSFER_BACKUP &&
           qr.kind !== 'backup2') ||
-        (scanContext === SCAN_CONTEXT_TYPE.OTHER_SERVER &&
+        (scanContext === SCAN_CONTEXT_TYPE.ONBOARDING &&
           ![
             'account',
             'login',
