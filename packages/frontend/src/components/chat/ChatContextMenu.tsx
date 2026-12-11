@@ -502,12 +502,12 @@ export function useChatContextMenu(): {
       archive,
       { type: 'separator' },
       ...(!isMainView ? viewEditMenuItems : []),
-      // Clone Group, except legacy unencrypted groups,
-      // which are read-only and have no members
+      // Clone Group. Not for groups without members, which includes
+      // read-only legacy groups (former unencrypted groups and mailing lists)
       isMainView &&
         relatedChat &&
         isGroup &&
-        relatedChat.isEncrypted && {
+        relatedChat.contactIds.length > 0 && {
           label: tx('clone_chat'),
           action: () => {
             openDialog(CloneChat, { chatTemplateId: relatedChat.id })
