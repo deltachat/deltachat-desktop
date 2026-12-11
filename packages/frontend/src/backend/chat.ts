@@ -65,18 +65,8 @@ export function marknoticedChat(accountId: number, chatId: number) {
 
 export async function createChatByContactId(
   accountId: number,
-  contactId: number | null,
-  email?: string
+  contactId: number
 ): Promise<number> {
-  // Create contact first with given email address if it doesn't exist yet
-  if (!contactId) {
-    if (!email) {
-      throw new Error('either contactId or email needs to be set')
-    }
-
-    contactId = await BackendRemote.rpc.createContact(accountId, email, null)
-  }
-
   return await BackendRemote.rpc.createChatByContactId(accountId, contactId)
 }
 

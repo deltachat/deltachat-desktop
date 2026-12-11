@@ -16,7 +16,6 @@ import { ContactList, useLazyLoadedContacts } from '../../contact/ContactList'
 import {
   PseudoListItem,
   PseudoListItemAddMember,
-  PseudoListItemAddContact,
   PseudoListItemQrSearchResult,
 } from '../../helpers/PseudoListItem'
 import GroupImage from '../../GroupImage'
@@ -24,7 +23,6 @@ import { runtime } from '@deltachat-desktop/runtime-interface'
 import { QRAvatar } from '../../Avatar'
 import { AddMemberDialog } from '../AddMember/AddMemberDialog'
 import { ContactListItem } from '../../contact/ContactListItem'
-import { useSettingsStore } from '../../../stores/settings'
 import { BackendRemote, Type } from '../../../backend-com'
 import { selectedAccountId } from '../../../ScreenController'
 import Dialog, {
@@ -145,7 +143,6 @@ function CreateChatMain(props: CreateChatMainProps) {
     contactCache,
     isContactLoaded,
     loadContacts,
-    queryStrIsValidEmail,
     refreshContacts,
   } = useLazyLoadedContacts(C.DC_GCL_ADD_SELF, queryStr)
 
@@ -160,22 +157,10 @@ function CreateChatMain(props: CreateChatMainProps) {
     }
     onClose()
   }
-  const settingsStore = useSettingsStore()[0]
-  const forceEncryption = settingsStore?.settings.force_encryption !== '0'
-
   const showAddGroup = queryStr.length === 0
   const showAddBroadcastList = queryStr.length === 0
   const showAddContactQRScan = queryStr.length === 0
 
-  // Don't offer the add-contact option if
-  // forceEncryption is set (default)
-  const showAddContact = !(
-    forceEncryption ||
-    queryStr === '' ||
-    (contactIds.length === 1 &&
-      contactCache[contactIds[0]]?.address.toLowerCase() ===
-        queryStr.trim().toLowerCase())
-  )
   const qrSearchResult = useQrSearchResult(accountId, queryStr)
   const contactsAndExtraItems = useMemo(
     () => [
@@ -190,12 +175,10 @@ function CreateChatMain(props: CreateChatMainProps) {
         ? [CreateChatExtraItemType.ADD_BROADCAST_LIST]
         : []),
       ...contactIds,
-      ...(showAddContact ? [CreateChatExtraItemType.ADD_CONTACT] : []),
     ],
     [
       contactIds,
       showAddBroadcastList,
-      showAddContact,
       showAddContactQRScan,
       showAddGroup,
       qrSearchResult,
@@ -212,25 +195,6 @@ function CreateChatMain(props: CreateChatMainProps) {
       scanContext: SCAN_CONTEXT_TYPE.DEFAULT,
     })
     onClose()
-  }
-
-  const addContactOnClick = async () => {
-    if (!queryStrIsValidEmail) return
-
-    try {
-      const contactId = await BackendRemote.rpc.createContact(
-        accountId,
-        queryStr.trim(),
-        null
-      )
-      await createChatByContactId(accountId, contactId)
-      onClose()
-    } catch (error: any) {
-      const errorMessage = unknownErrorToString(error)
-      openDialog(AlertDialog, {
-        message: tx('error_x', errorMessage),
-      })
-    }
   }
 
   const { openContextMenu } = useContext(ContextMenuContext)
@@ -357,11 +321,8 @@ function CreateChatMain(props: CreateChatMainProps) {
                       contactsAndExtraItems,
                       contactCache,
                       onContactClick: chooseContact,
-                      addContactOnClick,
                       onContactContextMenu,
                       openQRScan,
-                      queryStrIsValidEmail,
-                      queryStr,
                       qrSearchResult,
                       onClose,
                     }}
@@ -406,11 +367,8 @@ function CreateChatMainRow({
     contactsAndExtraItems: (CreateChatExtraItemType | T.Contact['id'])[]
     contactCache: ReturnType<typeof useLazyLoadedContacts>['contactCache']
     onContactClick: (contact: Type.Contact) => void
-    addContactOnClick: () => void
     onContactContextMenu: (contact: Type.Contact, ev: MouseEvent) => void
     openQRScan: () => Promise<void>
-    queryStrIsValidEmail: boolean
-    queryStr: string
     qrSearchResult: QrSearchResult | null
     onClose: () => void
   }
@@ -419,11 +377,8 @@ function CreateChatMainRow({
     contactsAndExtraItems,
     contactCache,
     onContactClick,
-    addContactOnClick,
     onContactContextMenu,
     openQRScan,
-    queryStrIsValidEmail,
-    queryStr,
     qrSearchResult,
     onClose,
   } = data
@@ -472,15 +427,6 @@ function CreateChatMainRow({
           >
             <QRAvatar />
           </PseudoListItem>
-        )
-      }
-      case CreateChatExtraItemType.ADD_CONTACT: {
-        return (
-          <PseudoListItemAddContact
-            queryStr={queryStr.trim()}
-            queryStrIsEmail={queryStrIsValidEmail}
-            onClick={addContactOnClick}
-          />
         )
       }
       case CreateChatExtraItemType.QR_SEARCH_RESULT: {
@@ -536,7 +482,6 @@ const enum CreateChatExtraItemType {
   ADD_CONTACT_QR_SCAN = -999,
   ADD_GROUP,
   ADD_BROADCAST_LIST,
-  ADD_CONTACT,
   QR_SEARCH_RESULT,
 }
 

@@ -3,7 +3,6 @@ import React, { PropsWithChildren, CSSProperties, useRef } from 'react'
 import { PseudoContact } from '../contact/Contact'
 import { AvatarFromContact, QRAvatar } from '../Avatar'
 import useTranslationFunction from '../../hooks/useTranslationFunction'
-import { useSettingsStore } from '../../stores/settings'
 import useProcessQR from '../../hooks/useProcessQr'
 import { useRovingTabindex } from '../../contexts/RovingTabindex'
 import { SCAN_CONTEXT_TYPE } from '../../hooks/useProcessQr'
@@ -92,37 +91,6 @@ export const PseudoListItemAddMember = ({
       id='addmember'
       cutoff='+'
       text={tx('group_add_members')}
-      onClick={onClick}
-    />
-  )
-}
-
-export const PseudoListItemAddContact = ({
-  queryStr,
-  queryStrIsEmail,
-  onClick,
-}: {
-  queryStr: string
-  queryStrIsEmail: boolean
-  onClick:
-    | undefined
-    | ((ev: React.MouseEvent<HTMLButtonElement, MouseEvent>) => void)
-}) => {
-  const tx = window.static_translate // static_translate because the context method produced sometimes an 'Invalid hook call' crash
-
-  const settingsStore = useSettingsStore()[0]
-  const forceEncryption = settingsStore?.settings.force_encryption !== '0'
-
-  if (forceEncryption) return null
-
-  return (
-    <PseudoListItem
-      id='newcontact'
-      cutoff='+'
-      text={tx('menu_new_contact')}
-      subText={
-        queryStrIsEmail ? queryStr + ' ...' : tx('contacts_type_email_above')
-      }
       onClick={onClick}
     />
   )
