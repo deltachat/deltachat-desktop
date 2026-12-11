@@ -30,29 +30,6 @@
   }
 }
 
-// Ensure that the QR code image is always shown in full,
-// and doesn't cause scroll.
-.show-qr-dialog-body {
-  display: flex;
-  flex-direction: column;
-  .show-qr-dialog-content {
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-  }
-  img.show-qr-dialog-qr-image {
-    min-height: 0;
-  }
-}
-
-.copy-link-icon {
-  width: 20px;
-  height: 20px;
-  transform: rotate(135deg);
-  margin-inline-end: 8px;
-  @include mixins.color-svg('./images/icons/link.svg', currentcolor, 100%);
-}
-
 .copy-content-preview {
   background-color: var(--buttonSecondaryBackground);
   overflow-wrap: break-word;

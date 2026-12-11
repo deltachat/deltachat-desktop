@@ -1,0 +1,67 @@
+@use '../../../../scss/mixins';
+
+// The white QR code needs some contrast to the dialog background
+// to be recognized as a card.
+.qrDialog {
+  --bp4DialogBgPrimary: var(--qr-dialog-background);
+  --bp4DialogHeaderBg: var(--qr-dialog-background);
+  --globalBackground: var(--qr-dialog-background);
+}
+
+// Ensure that the QR code image is always shown in full,
+// and doesn't cause scroll.
+.showQrBody {
+  display: flex;
+  flex-direction: column;
+}
+
+.showQrContent {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.description,
+.cantScan {
+  flex-shrink: 0;
+  max-width: 420px;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.description {
+  margin-bottom: 10px;
+  margin-top: 20px;
+  // Reserve the line while the text is still loading.
+  min-height: 1lh;
+}
+
+.cantScan {
+  margin-bottom: 20px;
+  margin-top: 10px;
+}
+
+.qrImage {
+  aspect-ratio: 1;
+  // The SVG has a white border of about 9% on each side. Trim it, but keep
+  // about 4 QR modules, the quiet zone that the QR code spec asks for.
+  // The trimmed part still takes up space and adds to the margins around it.
+  clip-path: inset(2.5% round 10px);
+  max-width: 100%;
+  min-height: 0;
+  object-fit: contain;
+  user-select: none;
+  width: 420px;
+}
+
+.copyLinkButton {
+  @include mixins.button-reset;
+
+  color: var(--globalLinkColor);
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}

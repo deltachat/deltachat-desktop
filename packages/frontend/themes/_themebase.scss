@@ -246,6 +246,8 @@ $scrollbarTransparency: 0.34 !default;
 
     --unreadCountBgMuted: grey;
 
+    --qr-dialog-background: #{$bgPrimary};
+
     --SPECIAL-emoji-picker-category-icon-style: solid;
   } @else {
     // light theme
@@ -256,6 +258,8 @@ $scrollbarTransparency: 0.34 !default;
     --jumpDownButtonIconColor: #808080;
 
     --unreadCountBgMuted: #b6b6bb;
+
+    --qr-dialog-background: #{changeContrast($bgPrimary, 6%)};
 
     --SPECIAL-emoji-picker-category-icon-style: outline;
   }
