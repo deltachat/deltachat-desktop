@@ -15,18 +15,17 @@ import { ContextMenuContext } from '../../contexts/ContextMenuContext'
 import useChatDialog from '../../hooks/chat/useChatDialog'
 
 /**
- * This dialog is used to display the profile of a mailing list
- * (chatType == 'Mailinglist') or a channel as seen by recipient.
- * (chatType == 'InBroadcast')
+ * This dialog is used to display the profile of a channel as seen by
+ * a recipient (chatType == 'InBroadcast').
  *
  * The main difference to other groups (which use ViewGroup):
- * you don't see other receivers here and you can not edit the group.
+ * you don't see other receivers here and you can not edit the channel.
  */
-export default function MailingListProfile(
+export default function InBroadcastProfile(
   props: {
     accountId: number
     chat: T.BasicChat & {
-      chatType: 'Mailinglist' | 'InBroadcast'
+      chatType: 'InBroadcast'
     }
   } & DialogProps
 ) {
@@ -34,25 +33,22 @@ export default function MailingListProfile(
 
   const tx = useTranslationFunction()
 
-  const onClickMenu = useMailingListProfileMenu(chat)
+  const onClickMenu = useInBroadcastProfileMenu(chat)
 
-  const descriptionFetch = useRpcFetch(
-    BackendRemote.rpc.getChatDescription,
-    chat.chatType === 'InBroadcast' ? [accountId, chat.id] : null
-  )
+  const descriptionFetch = useRpcFetch(BackendRemote.rpc.getChatDescription, [
+    accountId,
+    chat.id,
+  ])
   const groupDescription = descriptionFetch?.result?.ok
     ? descriptionFetch.result.value
     : null
 
-  const title =
-    chat.chatType === 'Mailinglist' ? tx('mailing_list') : tx('channel')
-
   return (
     <Dialog onClose={onClose} fixed>
-      <DialogHeader title={title} onClose={onClose}>
+      <DialogHeader title={tx('channel')} onClose={onClose}>
         <HeaderButton
-          id='mailing-list-profile-menu'
-          data-testid='mailing-list-profile-menu'
+          id='in-broadcast-profile-menu'
+          data-testid='in-broadcast-profile-menu'
           onClick={onClickMenu}
           icon='more_vert'
           iconSize={24}
@@ -76,10 +72,10 @@ export default function MailingListProfile(
 }
 
 /**
- * Three-dot menu for the mailing list / channel (recipient side) profile.
+ * Three-dot menu for the channel (recipient side) profile.
  * just to be consistent with other profiles, although the menu has only one item
  */
-function useMailingListProfileMenu(chat: T.BasicChat) {
+function useInBroadcastProfileMenu(chat: T.BasicChat) {
   const { openContextMenu } = useContext(ContextMenuContext)
   const { openEncryptionInfoDialog } = useChatDialog()
   const tx = useTranslationFunction()

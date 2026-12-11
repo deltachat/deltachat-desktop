@@ -3,7 +3,7 @@ import type { T } from '@deltachat/jsonrpc-client'
 
 import { Timespans } from '@deltachat-desktop/shared/constants'
 import { ContextMenuItem } from '../ContextMenu'
-import MailingListProfile from '../dialogs/MailingListProfile'
+import InBroadcastProfile from '../dialogs/InBroadcastProfile'
 import { BackendRemote } from '../../backend-com'
 import { selectedAccountId } from '../../ScreenController'
 import { ContextMenuContext } from '../../contexts/ContextMenuContext'
@@ -223,13 +223,10 @@ function buildViewEditMenuItems(
   tx: ReturnType<typeof useTranslationFunction>
 ): (ContextMenuItem | false)[] {
   const onViewProfile = async () => {
-    if (
-      relatedChat.chatType !== 'InBroadcast' &&
-      relatedChat.chatType !== 'Mailinglist'
-    ) {
+    if (relatedChat.chatType !== 'InBroadcast') {
       openViewProfileDialog(accountId, relatedChat.contactIds[0])
     } else {
-      openDialog(MailingListProfile, {
+      openDialog(InBroadcastProfile, {
         accountId,
         chat: relatedChat as T.FullChat & {
           chatType: typeof relatedChat.chatType
@@ -452,8 +449,7 @@ export function useChatContextMenu(): {
     const ephemeralMessagesMenuItem = isMainView &&
       relatedChat &&
       relatedChat.canSend &&
-      relatedChat.chatType !== 'InBroadcast' &&
-      relatedChat.chatType !== 'Mailinglist' && {
+      relatedChat.chatType !== 'InBroadcast' && {
         label: tx('ephemeral_messages'),
         action: onDisappearingMessages,
       }

@@ -1,12 +1,12 @@
 import { useCallback } from 'react'
 
 import type { T } from '@deltachat/jsonrpc-client'
-import MailingListProfile from '../../components/dialogs/MailingListProfile'
+import InBroadcastProfile from '../../components/dialogs/InBroadcastProfile'
 import useDialog from './useDialog'
 import useOpenViewGroupDialog from './useOpenViewGroupDialog'
 import useOpenViewProfileDialog from './useOpenViewProfileDialog'
 
-/** Opens the profile of a chat: of its contact, group, channel or mailing list. */
+/** Opens the profile of a chat: of its contact, group or channel. */
 export default function useOpenChatProfileDialog() {
   const { openDialog } = useDialog()
   const openViewGroupDialog = useOpenViewGroupDialog()
@@ -14,11 +14,9 @@ export default function useOpenChatProfileDialog() {
 
   return useCallback(
     (accountId: number, chat: T.FullChat) => {
-      if (chat.chatType === 'InBroadcast' || chat.chatType === 'Mailinglist') {
-        openDialog(MailingListProfile, {
-          chat: chat as T.FullChat & {
-            chatType: 'InBroadcast' | 'Mailinglist'
-          },
+      if (chat.chatType === 'InBroadcast') {
+        openDialog(InBroadcastProfile, {
+          chat: chat as T.FullChat & { chatType: 'InBroadcast' },
           accountId,
         })
       } else if (
