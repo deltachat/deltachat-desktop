@@ -46,7 +46,6 @@ import { useReactionsBar, showReactionsUi } from '../ReactionsBar'
 import { ContextMenuContext } from '../../contexts/ContextMenuContext'
 import Reactions from '../Reactions'
 import ShortcutMenu from '../ShortcutMenu'
-import InvalidUnencryptedMailDialog from '../dialogs/InvalidUnencryptedMail'
 import Button from '../Button'
 import VCardComponent from './VCard'
 
@@ -935,11 +934,6 @@ export default function Message(props: {
       message.systemMessageType === 'ChatProtectionEnabled' ||
       message.systemMessageType === 'ChatE2ee'
 
-    // Message can't be sent because of `Invalid unencrypted mail to <>`
-    // which is sent by chatmail servers.
-    const isInvalidUnencryptedMail =
-      message.systemMessageType === 'InvalidUnencryptedMail'
-
     const isMessagePinnedInfo =
       message.systemMessageType === 'MessagePinned' ||
       message.systemMessageType === 'MessageUnpinned'
@@ -955,8 +949,7 @@ export default function Message(props: {
       (isMessagePinnedInfo && message.parentId) ||
       isLocationStreamingEnabledInfo ||
       message.infoContactId != null ||
-      isProtectionEnabledMsg ||
-      isInvalidUnencryptedMail
+      isProtectionEnabledMsg
 
     let onClick: undefined | (() => void)
     if (isInteractive) {
@@ -990,8 +983,6 @@ export default function Message(props: {
           openViewProfileDialog(accountId, message.infoContactId)
         } else if (isProtectionEnabledMsg) {
           openDialog(ProtectionEnabledDialog)
-        } else if (isInvalidUnencryptedMail) {
-          openDialog(InvalidUnencryptedMailDialog)
         }
       }
     }
