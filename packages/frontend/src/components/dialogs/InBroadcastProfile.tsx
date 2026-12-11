@@ -24,7 +24,10 @@ import useChatDialog from '../../hooks/chat/useChatDialog'
 export default function InBroadcastProfile(
   props: {
     accountId: number
-    chat: T.BasicChat & {
+    chat: Pick<
+      T.FullChat,
+      'id' | 'name' | 'profileImage' | 'color' | 'isEncrypted'
+    > & {
       chatType: 'InBroadcast'
     }
   } & DialogProps
@@ -75,7 +78,7 @@ export default function InBroadcastProfile(
  * Three-dot menu for the channel (recipient side) profile.
  * just to be consistent with other profiles, although the menu has only one item
  */
-function useInBroadcastProfileMenu(chat: T.BasicChat) {
+function useInBroadcastProfileMenu(chat: Pick<T.FullChat, 'id'>) {
   const { openContextMenu } = useContext(ContextMenuContext)
   const { openEncryptionInfoDialog } = useChatDialog()
   const tx = useTranslationFunction()

@@ -6,7 +6,15 @@ import type { T } from '@deltachat/jsonrpc-client'
 import { useRovingTabindex } from '../../contexts/RovingTabindex'
 
 type Props = {
-  chat: T.BasicChat
+  chat: Pick<
+    T.FullChat,
+    | 'name'
+    | 'chatType'
+    | 'isContactRequest'
+    | 'isUnpromoted'
+    | 'isSelfTalk'
+    | 'isDeviceChat'
+  >
 }
 
 export default function EmptyChatMessage({ chat }: Props) {
