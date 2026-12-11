@@ -48,9 +48,10 @@ export default function useViewGroupMenu({
         openEncryptionInfoDialog({ chatId: chat.id, dmChatContact: null }),
       dataTestid: 'encryption-info',
     },
-    // Legacy unencrypted groups are read-only and have no members
+    // Not for groups without members, which includes read-only
+    // legacy groups (former unencrypted groups and mailing lists)
     !isBroadcast &&
-      chat.isEncrypted && {
+      chat.contactIds.length > 0 && {
         label: tx('clone_chat'),
         action: () => {
           openDialog(CloneChat, { chatTemplateId: chat.id })
