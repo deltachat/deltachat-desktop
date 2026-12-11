@@ -53,12 +53,12 @@ const log = getLogger('ViewGroup')
 /**
  * This dialog is used to for groups of various types:
  * - encrypted groups
- * - non encrypted groups (email groups)
+ * - legacy unencrypted groups, which are read-only
  * - channels if the current account is the sender (chatType == "OutBroadcast")
  *
- * Mailinglists and channels (receiver side) have an own dialog
+ * Channels (receiver side) have an own dialog
  * since you don't see other receivers in those chats
- * (see MailingListProfile)
+ * (see InBroadcastProfile)
  */
 export default function ViewGroup(
   props: {
