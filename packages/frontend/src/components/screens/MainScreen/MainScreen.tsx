@@ -251,10 +251,6 @@ export default function MainScreen({ accountId }: Props) {
             onChatClick={onChatClick}
             selectedChatId={chatId ?? null}
             queryChatId={queryChatId}
-            onExitSearch={() => {
-              setQueryStr('')
-              setQueryChatId(null)
-            }}
           />
         </section>
 

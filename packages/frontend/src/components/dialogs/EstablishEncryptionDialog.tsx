@@ -17,7 +17,11 @@ import useDialog from '../../hooks/dialog/useDialog'
 import type { DialogProps } from '../../contexts/DialogContext'
 import { SCAN_CONTEXT_TYPE } from '../../hooks/useProcessQr'
 
-export default function InvalidUnencryptedMailDialog({ onClose }: DialogProps) {
+/**
+ * Shown when the user tries to start a chat with an email address
+ * for which no encryption key is known.
+ */
+export default function EstablishEncryptionDialog({ onClose }: DialogProps) {
   const tx = useTranslationFunction()
   const { openDialog } = useDialog()
   const accountId = selectedAccountId()

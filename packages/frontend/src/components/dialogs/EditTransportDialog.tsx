@@ -16,7 +16,6 @@ import useDialog from '../../hooks/dialog/useDialog'
 import type { DialogProps } from '../../contexts/DialogContext'
 import AlertDialog from './AlertDialog'
 import { T } from '@deltachat/jsonrpc-client'
-import SettingsStoreInstance, { useSettingsStore } from '../../stores/settings'
 import { getLogger } from '@deltachat-desktop/shared/logger'
 
 type EditTransportDialogProps = DialogProps & {
@@ -29,9 +28,6 @@ const log = getLogger('renderer/EditTransportDialog')
 /**
  * uses a prefilled LoginForm with existing
  * credentials to edit transport settings.
- *
- * Note: if `force_encryption` is toggled, it will affect all
- * transports of this account not only the one being edited!
  */
 export default function EditTransportDialog({
   onClose,
@@ -39,20 +35,9 @@ export default function EditTransportDialog({
 }: EditTransportDialogProps) {
   const tx = useTranslationFunction()
 
-  const settingsStore = useSettingsStore()[0]
-  const forceEncryption = settingsStore?.settings.force_encryption !== '0'
-
   return (
     <Dialog canOutsideClickClose={false} onClose={onClose}>
-      <DialogHeader
-        title={
-          // forceEncryption is false if account is not
-          // configured yet or the setting is set to false
-          forceEncryption
-            ? tx('edit_transport')
-            : tx('manual_account_setup_option')
-        }
-      />
+      <DialogHeader title={tx('edit_transport')} />
       <EditTransportInner {...{ onClose, addr }} />
     </Dialog>
   )
@@ -65,16 +50,11 @@ function EditTransportInner({
   onClose: DialogProps['onClose']
   addr: string
 }) {
-  const settingsStore = useSettingsStore()[0]
   const [initialTransportSettings, setInitialTransportSettings] =
     useState<Credentials>(defaultCredentials())
 
   const [transportSettings, setTransportSettings] =
     useState<Credentials>(defaultCredentials())
-  const [forceEncryption, setForceEncryption] = useState<boolean>(
-    settingsStore?.settings['force_encryption'] === '1'
-  )
-
   const { openDialog } = useDialog()
   const tx = useTranslationFunction()
 
@@ -112,23 +92,10 @@ function EditTransportInner({
   }, [addr])
 
   const onUpdate = useCallback(async () => {
-    const onSuccess = async () => {
-      const forceEncryptionValue = forceEncryption ? '1' : '0'
-      if (
-        settingsStore?.settings['force_encryption'] !== forceEncryptionValue
-      ) {
-        await SettingsStoreInstance.effect.setCoreSetting(
-          'force_encryption',
-          forceEncryptionValue
-        )
-      }
-      onClose()
-    }
-
     const update = () => {
       openDialog(ConfigureProgressDialog, {
         credentials: transportSettings,
-        onSuccess,
+        onSuccess: () => onClose(),
         onFail: error => {
           openDialog(AlertDialog, { message: error })
         },
@@ -141,14 +108,7 @@ function EditTransportInner({
     }
 
     update()
-  }, [
-    transportSettings,
-    forceEncryption,
-    initialTransportSettings,
-    onClose,
-    openDialog,
-    settingsStore,
-  ])
+  }, [transportSettings, initialTransportSettings, onClose, openDialog])
 
   const onOk = useCallback(async () => {
     await onUpdate()
@@ -163,8 +123,6 @@ function EditTransportInner({
             <LoginForm
               credentials={transportSettings}
               setCredentials={setTransportSettings}
-              forceEncryption={forceEncryption}
-              setForceEncryption={setForceEncryption}
               isEdit
             />
           )}
