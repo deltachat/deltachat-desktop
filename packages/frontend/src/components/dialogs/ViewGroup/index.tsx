@@ -8,7 +8,7 @@ import React, {
 import { C } from '@deltachat/jsonrpc-client'
 import type { T } from '@deltachat/jsonrpc-client'
 
-import { QrCodeShowQrInner } from '../QrCode'
+import { QrCodeShowQrInner, qrDialogClassName } from '../QrCode'
 import { ContactList } from '../../contact/ContactList'
 import {
   PseudoListItemShowQrCode,
@@ -466,15 +466,15 @@ function ViewGroupInner(
   }
 
   const showQRDialog = async () => {
-    const [qrCode, svg] = await BackendRemote.rpc.getChatSecurejoinQrCodeSvg(
+    const qrCode = await BackendRemote.rpc.getChatSecurejoinQrCode(
       accountId,
       initialGroupState.id
     )
 
     openDialog(ShowQRDialog, {
       qrCode,
-      qrCodeSVG: svg,
       groupName: group.name,
+      isBroadcast,
     })
   }
 
@@ -662,9 +662,9 @@ function ViewGroupInner(
 function ShowQRDialog({
   qrCode,
   groupName,
-  qrCodeSVG,
+  isBroadcast,
   onClose,
-}: { qrCode: string; groupName: string; qrCodeSVG?: string } & DialogProps) {
+}: { qrCode: string; groupName: string; isBroadcast: boolean } & DialogProps) {
   const tx = useTranslationFunction()
 
   return (
@@ -673,13 +673,16 @@ function ShowQRDialog({
       canOutsideClickClose={true}
       fixed
       dataTestid='group-invite-qr'
+      className={qrDialogClassName}
     >
       <DialogHeader title={tx('qrshow_title')} onClose={onClose} />
       <QrCodeShowQrInner
         qrCode={qrCode}
-        qrCodeSVG={qrCodeSVG}
         onClose={onClose}
-        description={tx('qrshow_join_group_hint', [groupName])}
+        description={tx(
+          isBroadcast ? 'qrshow_join_channel_hint' : 'qrshow_join_group_hint',
+          [groupName]
+        )}
       />
     </Dialog>
   )
