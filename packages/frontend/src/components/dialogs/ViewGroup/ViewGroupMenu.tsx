@@ -48,13 +48,15 @@ export default function useViewGroupMenu({
         openEncryptionInfoDialog({ chatId: chat.id, dmChatContact: null }),
       dataTestid: 'encryption-info',
     },
-    !isBroadcast && {
-      label: tx('clone_chat'),
-      action: () => {
-        openDialog(CloneChat, { chatTemplateId: chat.id })
+    // Legacy unencrypted groups are read-only and have no members
+    !isBroadcast &&
+      chat.isEncrypted && {
+        label: tx('clone_chat'),
+        action: () => {
+          openDialog(CloneChat, { chatTemplateId: chat.id })
+        },
+        dataTestid: 'clone-chat',
       },
-      dataTestid: 'clone-chat',
-    },
   ]
 
   return (event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {

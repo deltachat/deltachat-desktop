@@ -128,7 +128,6 @@ export function isMessageEditable(
 ): boolean {
   return (
     message.fromId === C.DC_CONTACT_ID_SELF &&
-    chat.isEncrypted &&
     message.text !== '' &&
     chat.canSend &&
     !message.isInfo &&
