@@ -23,7 +23,7 @@ let page: Page
 const firstMessage = 'first message to pin'
 const secondMessage = 'second message to pin'
 
-test.beforeAll(async ({ browser, isChatmail }) => {
+test.beforeAll(async ({ browser }) => {
   const ctx = await browser.newContext()
   const setupPage = await ctx.newPage()
   await reloadPage(setupPage)
@@ -34,8 +34,7 @@ test.beforeAll(async ({ browser, isChatmail }) => {
     numberOfProfiles,
     existingProfiles,
     setupPage,
-    browser.browserType().name(),
-    isChatmail
+    browser.browserType().name()
   )
   const userA = getUser(0, existingProfiles)
   const userB = getUser(1, existingProfiles)

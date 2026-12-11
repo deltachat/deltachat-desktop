@@ -33,7 +33,7 @@ const numberOfProfiles = 3 // Need at least 3 accounts to test reordering
 
 let page: Page
 
-test.beforeAll(async ({ browser, isChatmail }) => {
+test.beforeAll(async ({ browser }) => {
   const contextForProfileCreation = await browser.newContext()
   const pageForProfileCreation = await contextForProfileCreation.newPage()
   await reloadPage(pageForProfileCreation)
@@ -46,8 +46,7 @@ test.beforeAll(async ({ browser, isChatmail }) => {
     numberOfProfiles,
     existingProfiles,
     pageForProfileCreation,
-    browser.browserType().name(),
-    isChatmail
+    browser.browserType().name()
   )
 
   await contextForProfileCreation.close()

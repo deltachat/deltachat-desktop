@@ -2,7 +2,6 @@ import path from 'node:path'
 import { defineConfig, devices } from '@playwright/test'
 
 import { loadEnv } from './load-env.js'
-import type { TestOptions } from './playwright-helper.js'
 import {
   DC_FRONTEND_NO_TLS,
   NUM_APP_INSTANCES,
@@ -15,7 +14,7 @@ loadEnv()
 /**
  * See https://playwright.dev/docs/test-configuration.
  */
-export default defineConfig<TestOptions>({
+export default defineConfig({
   testDir: './tests',
   // refuses to run against an outdated build, see stale-build-guard.ts
   globalSetup: './stale-build-guard.ts',
@@ -61,7 +60,6 @@ export default defineConfig<TestOptions>({
       name: 'chatmail',
       use: {
         ...devices['Desktop Chrome'],
-        isChatmail: true, // create profiles on a dedicated chatmail server
       },
     },
   ],
