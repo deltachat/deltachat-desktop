@@ -68,20 +68,12 @@ import { I18nContext } from '../../../contexts/I18nContext'
 import { SCAN_CONTEXT_TYPE } from '../../../hooks/useProcessQr'
 import { IMAGE_EXTENSIONS } from '@deltachat-desktop/shared/constants'
 
-// Exported (and a regular `enum` rather than `const enum`) so that callers like
-// the command palette can open `CreateGroup` directly with a `groupType`.
-export enum GroupType {
+const enum GroupType {
   /**
    * Regular group, chat.
    * @see {@link BackendRemote.rpc.createGroupChat}.
    */
   REGULAR_GROUP = 'regular_group',
-  /**
-   * A.k.a. "unencrypted" group.
-   * @see {@link T.FullChat['isEncrypted']}
-   * and {@link BackendRemote.rpc.createGroupChatUnencrypted}.
-   */
-  PLAIN_EMAIL = 'plain_email',
   /**
    * @see {@link BackendRemote.rpc.createBroadcast}.
    */
@@ -125,11 +117,6 @@ export function CloneChat(props: { chatTemplateId: number } & DialogProps) {
     <CreateGroup
       {...{
         titleOverride: tx('clone_chat'),
-        // See https://github.com/deltachat/deltachat-desktop/issues/5059.
-        groupType: chat.isEncrypted
-          ? GroupType.REGULAR_GROUP
-          : GroupType.PLAIN_EMAIL,
-
         onFinish: onClose,
         onClose,
         groupMembers: chat.contactIds,
@@ -180,11 +167,8 @@ function CreateChatMain(props: CreateChatMainProps) {
   const showAddBroadcastList = queryStr.length === 0
   const showAddContactQRScan = queryStr.length === 0
 
-  // Don't offer the classic email / add-contact options if
+  // Don't offer the add-contact option if
   // forceEncryption is set (default)
-
-  const showNewEmail = !forceEncryption && queryStr.length === 0
-
   const showAddContact = !(
     forceEncryption ||
     queryStr === '' ||
@@ -205,7 +189,6 @@ function CreateChatMain(props: CreateChatMainProps) {
       ...(showAddBroadcastList
         ? [CreateChatExtraItemType.ADD_BROADCAST_LIST]
         : []),
-      ...(showNewEmail ? [CreateChatExtraItemType.NEW_EMAIL] : []),
       ...contactIds,
       ...(showAddContact ? [CreateChatExtraItemType.ADD_CONTACT] : []),
     ],
@@ -215,7 +198,6 @@ function CreateChatMain(props: CreateChatMainProps) {
       showAddContact,
       showAddContactQRScan,
       showAddGroup,
-      showNewEmail,
       qrSearchResult,
     ]
   )
@@ -461,7 +443,6 @@ function CreateChatMainRow({
             text={tx('menu_new_group')}
             onClick={() =>
               openDialog(CreateGroup, {
-                groupType: GroupType.REGULAR_GROUP as const,
                 onFinish: onClose,
               })
             }
@@ -479,21 +460,6 @@ function CreateChatMainRow({
                 onFinish: onClose,
               })
             }}
-          />
-        )
-      }
-      case CreateChatExtraItemType.NEW_EMAIL: {
-        return (
-          <PseudoListItem
-            id='newemail'
-            cutoff='+'
-            text={tx('new_email')}
-            onClick={() =>
-              openDialog(CreateGroup, {
-                groupType: GroupType.PLAIN_EMAIL as const,
-                onFinish: onClose,
-              })
-            }
           />
         )
       }
@@ -570,7 +536,6 @@ const enum CreateChatExtraItemType {
   ADD_CONTACT_QR_SCAN = -999,
   ADD_GROUP,
   ADD_BROADCAST_LIST,
-  NEW_EMAIL,
   ADD_CONTACT,
   QR_SEARCH_RESULT,
 }
@@ -578,26 +543,16 @@ const enum CreateChatExtraItemType {
 type CreateGroupProps = {
   onFinish: () => void
   titleOverride?: string
-  // `GroupType.BROADCAST_LIST` type is handled
-  // in the `CreateBroadcastList` component.
-  groupType: GroupType.REGULAR_GROUP | GroupType.PLAIN_EMAIL
   onClose: DialogProps['onClose']
   groupMembers?: number[]
+  groupImage?: string | null
   groupDescription?: string
-} & (
-  | {
-      groupType: GroupType.REGULAR_GROUP
-      groupImage?: string | null
-    }
-  | {
-      groupType: GroupType.PLAIN_EMAIL
-    }
-)
+}
 
 export function CreateGroup(props: CreateGroupProps) {
   const { selectChat } = useChat()
   const { openDialog } = useDialog()
-  const { titleOverride, onFinish, onClose, groupType } = props
+  const { titleOverride, onFinish, onClose } = props
   const tx = useTranslationFunction()
   const accountId = selectedAccountId()
 
@@ -605,19 +560,14 @@ export function CreateGroup(props: CreateGroupProps) {
   const [groupDescription, setGroupDescription] = useState(
     props.groupDescription ?? ''
   )
-  const useGroupImageRet = useGroupImage(
-    groupType === GroupType.REGULAR_GROUP ? props.groupImage || null : null
+  const [groupImage, onSetGroupImage, onUnsetGroupImage] = useGroupImage(
+    props.groupImage || null
   )
-  const [groupImage, onSetGroupImage, onUnsetGroupImage] =
-    groupType === GroupType.REGULAR_GROUP
-      ? useGroupImageRet
-      : [null, undefined, undefined]
 
   const [groupMembers, removeGroupMember, addGroupMember] = useGroupMembers(
     props.groupMembers || [C.DC_CONTACT_ID_SELF]
   )
   const finishCreateGroup = useCreateGroup(
-    groupType,
     groupName,
     groupImage,
     groupMembers,
@@ -645,28 +595,11 @@ export function CreateGroup(props: CreateGroupProps) {
     [groupContactsResult, groupMembers]
   )
 
-  let membersOrRecipients: 'members' | 'recipients'
-  switch (groupType) {
-    case GroupType.REGULAR_GROUP:
-      membersOrRecipients = 'members'
-      break
-    case GroupType.PLAIN_EMAIL:
-      membersOrRecipients = 'recipients'
-      break
-    default: {
-      const _assert: never = groupType
-      membersOrRecipients = 'members'
-      break
-    }
-  }
-
   const showAddMemberDialog = () => {
     openDialog(AddMemberDialog, {
       // Same as in
       // https://github.com/deltachat/deltachat-ios/blob/a0043be425d9c14f4039561957adb82ef1ab2adb/deltachat-ios/Controller/AddGroupMembersViewController.swift#L46
-      listFlags:
-        C.DC_GCL_ADD_SELF |
-        (groupType === GroupType.PLAIN_EMAIL ? C.DC_GCL_ADDRESS : 0),
+      listFlags: C.DC_GCL_ADD_SELF,
 
       groupMembers,
       onOk: (members: number[]) => {
@@ -697,14 +630,7 @@ export function CreateGroup(props: CreateGroupProps) {
 
   return (
     <Dialog width={400} onClose={onClose} canOutsideClickClose={false} fixed>
-      <DialogHeader
-        title={
-          titleOverride ??
-          (groupType === GroupType.REGULAR_GROUP
-            ? tx('menu_new_group')
-            : tx('new_email'))
-        }
-      />
+      <DialogHeader title={titleOverride ?? tx('menu_new_group')} />
       <form onSubmit={submitForm}>
         <DialogBody>
           <DialogContent>
@@ -713,28 +639,18 @@ export function CreateGroup(props: CreateGroupProps) {
               setChatName={setGroupName}
               errorMissingChatName={errorMissingGroupName}
               setErrorMissingChatName={setErrorMissingGroupName}
-              {...((groupType === GroupType.PLAIN_EMAIL
-                ? { groupType }
-                : {
-                    groupType,
-                    groupImage,
-                    onSetGroupImage: onSetGroupImage!,
-                    onUnsetGroupImage: onUnsetGroupImage!,
-                    description: groupDescription,
-                    setDescription: setGroupDescription,
-                  }) satisfies Partial<
-                Parameters<typeof ChatSettingsSetNameAndProfileImage>[0]
-              >)}
+              groupType={GroupType.REGULAR_GROUP}
+              groupImage={groupImage}
+              onSetGroupImage={onSetGroupImage}
+              onUnsetGroupImage={onUnsetGroupImage}
+              description={groupDescription}
+              setDescription={setGroupDescription}
             />
           </DialogContent>
           <div id='create-group-members-title' className='group-separator'>
-            {tx(
-              membersOrRecipients === 'members' ? 'n_members' : 'n_recipients',
-              groupMembers.length.toString(),
-              {
-                quantity: groupMembers.length,
-              }
-            )}
+            {tx('n_members', groupMembers.length.toString(), {
+              quantity: groupMembers.length,
+            })}
           </div>
           <div
             className='group-member-contact-list-wrapper'
@@ -767,9 +683,7 @@ export function CreateGroup(props: CreateGroupProps) {
               data-testid='group-create-button'
               styling='primary'
             >
-              {groupType === GroupType.PLAIN_EMAIL
-                ? tx('perm_continue')
-                : tx('group_create_button')}
+              {tx('group_create_button')}
             </FooterActionButton>
           </FooterActions>
         </DialogFooter>
@@ -860,20 +774,11 @@ type ChatSettingsSetNameAndProfileImageProps = {
   color?: string
   description?: string
   setDescription?: (desc: string) => void
-} & (
-  | {
-      groupType: GroupType.REGULAR_GROUP | GroupType.BROADCAST_LIST
-      groupImage?: string | null
-      onSetGroupImage: () => void
-      onUnsetGroupImage: () => void
-    }
-  | {
-      groupType: GroupType.PLAIN_EMAIL
-      groupImage?: never
-      onSetGroupImage?: never
-      onUnsetGroupImage?: never
-    }
-)
+  groupType: GroupType.REGULAR_GROUP | GroupType.BROADCAST_LIST
+  groupImage?: string | null
+  onSetGroupImage: () => void
+  onUnsetGroupImage: () => void
+}
 
 export const ChatSettingsSetNameAndProfileImage = ({
   groupImage,
@@ -900,9 +805,6 @@ export const ChatSettingsSetNameAndProfileImage = ({
     case GroupType.REGULAR_GROUP:
       inputLabel = tx('group_name')
       break
-    case GroupType.PLAIN_EMAIL:
-      inputLabel = tx('subject')
-      break
     case GroupType.BROADCAST_LIST:
       inputLabel = tx('channel_name')
       break
@@ -915,17 +817,14 @@ export const ChatSettingsSetNameAndProfileImage = ({
   return (
     <>
       <div className='group-settings-container'>
-        {(groupType === GroupType.REGULAR_GROUP ||
-          groupType === GroupType.BROADCAST_LIST) && (
-          <GroupImage
-            style={{ float: 'left' }}
-            groupImage={groupImage}
-            onSetGroupImage={onSetGroupImage}
-            onUnsetGroupImage={onUnsetGroupImage}
-            groupName={chatName}
-            color={color}
-          />
-        )}
+        <GroupImage
+          style={{ float: 'left' }}
+          groupImage={groupImage}
+          onSetGroupImage={onSetGroupImage}
+          onUnsetGroupImage={onUnsetGroupImage}
+          groupName={chatName}
+          color={color}
+        />
         <div className='group-name-input-wrapper'>
           <input
             className='group-name-input'
@@ -952,12 +851,9 @@ export const ChatSettingsSetNameAndProfileImage = ({
   )
 }
 
-function useCreateGroup<
-  T extends GroupType.REGULAR_GROUP | GroupType.PLAIN_EMAIL,
->(
-  groupType: T,
+function useCreateGroup(
   groupName: string,
-  groupImage: T extends GroupType.REGULAR_GROUP ? string | null : null,
+  groupImage: string | null,
   groupMembers: number[],
   description: string
 ) {
@@ -965,33 +861,12 @@ function useCreateGroup<
   const { openDialog } = useDialog()
   const tx = useTranslationFunction()
 
-  type ChatId = T.BasicChat['id']
   const createGroup = useCallback(async () => {
-    let chatId: ChatId
-    switch (groupType) {
-      case GroupType.REGULAR_GROUP: {
-        chatId = await BackendRemote.rpc.createGroupChat(
-          accountId,
-          groupName,
-          false
-        )
-        break
-      }
-      case GroupType.PLAIN_EMAIL: {
-        chatId = await BackendRemote.rpc.createGroupChatUnencrypted(
-          accountId,
-          groupName
-        )
-        break
-      }
-      default: {
-        const _assert: never = groupType
-        throw new Error(
-          'Failed to create group: ' +
-            `don't know how to handle groupType ${groupType}`
-        )
-      }
-    }
+    const chatId = await BackendRemote.rpc.createGroupChat(
+      accountId,
+      groupName,
+      false
+    )
 
     await Promise.all([
       groupImage &&
@@ -1008,7 +883,7 @@ function useCreateGroup<
     ])
 
     return chatId
-  }, [accountId, description, groupImage, groupMembers, groupName, groupType])
+  }, [accountId, description, groupImage, groupMembers, groupName])
 
   return async () => {
     if (groupName === '') {

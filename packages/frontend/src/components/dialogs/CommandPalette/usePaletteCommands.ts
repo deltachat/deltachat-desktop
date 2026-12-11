@@ -6,7 +6,7 @@ import useDialog from '../../../hooks/dialog/useDialog'
 import useChat from '../../../hooks/chat/useChat'
 import useChatDialog from '../../../hooks/chat/useChatDialog'
 import useTranslationFunction from '../../../hooks/useTranslationFunction'
-import { CreateGroup, CreateBroadcastList, GroupType } from '../CreateChat'
+import { CreateGroup, CreateBroadcastList } from '../CreateChat'
 import QrCode from '../QrCode'
 import { SCAN_CONTEXT_TYPE } from '../../../hooks/useProcessQr'
 
@@ -153,7 +153,6 @@ export function usePaletteCommands({
         label: tx('menu_new_group'),
         run: () => {
           openDialog(CreateGroup, {
-            groupType: GroupType.REGULAR_GROUP as const,
             onFinish: () => {},
           })
           close()

@@ -56,23 +56,12 @@ export default defineConfig<TestOptions>({
     },
   },
 
-  /* Configure projects for chatmail and non-chatmail tests */
   projects: [
     {
       name: 'chatmail',
       use: {
         ...devices['Desktop Chrome'],
         isChatmail: true, // create profiles on a dedicated chatmail server
-      },
-    },
-    {
-      name: 'non-chatmail',
-      // Only the tests that need plain (non-chatmail) email accounts.
-      // They skip themselves if DC_MAIL_SERVER is not configured.
-      testMatch: /unencrypted-group-tests\.spec\.ts/,
-      use: {
-        ...devices['Desktop Chrome'],
-        isChatmail: false, // create profiles on a dedicated non-chatmail server
       },
     },
   ],
