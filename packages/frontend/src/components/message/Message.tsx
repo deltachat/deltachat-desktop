@@ -1235,12 +1235,10 @@ export default function Message(props: {
               direction={direction}
               status={status}
               error={message.error || null}
-              downloadState={downloadState}
               isEdited={message.isEdited}
               hasText={hasText}
               hasLocation={hasLocation}
               timestamp={message.timestamp * 1000}
-              encrypted={message.showPadlock}
               isSavedMessage={isOrHasSavedMessage}
               isPinned={message.isPinned}
               onClickError={() =>

@@ -242,14 +242,6 @@ $info-text-max-width: 400px;
   margin-inline-start: 0;
 
   .metadata:not(.with-image-no-caption) {
-    .email-icon {
-      @include mixins.color-svg(
-        './images/icons/email.svg',
-        var(--messageMetadataIconColorIncoming),
-        125%
-      );
-    }
-
     .location-icon {
       @include mixins.color-svg(
         './images/map-marker.svg',
@@ -301,14 +293,6 @@ $info-text-max-width: 400px;
     .edited,
     .viewCount {
       color: var(--messageOutgoingStatusColor);
-    }
-
-    .email-icon {
-      @include mixins.color-svg(
-        './images/icons/email.svg',
-        var(--messageMetadataIconColorOutgoing),
-        125%
-      );
     }
 
     .location-icon {
@@ -407,10 +391,6 @@ $info-text-max-width: 400px;
     .viewCount {
       font-size: 11px;
       color: white;
-    }
-
-    .email-icon {
-      @include mixins.color-svg('./images/icons/email.svg', white, 125%);
     }
 
     .location-icon {
