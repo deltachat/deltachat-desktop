@@ -1,6 +1,6 @@
 import {
   expect,
-  test as base,
+  test,
   Browser,
   BrowserContext,
   Locator,
@@ -102,10 +102,6 @@ export async function createAccountOnRelay(relayIp: string): Promise<string> {
   )
 }
 
-export const mailServerUrl = process.env.DC_MAIL_SERVER
-
-export const mailServerToken = process.env.DC_MAIL_SERVER_TOKEN
-
 export const userNames = ['Alice', 'Bob', 'Chris', 'Denis', 'Eve']
 
 export const groupName = 'TestGroup'
@@ -117,17 +113,7 @@ export type User = {
   password?: string
 }
 
-export type TestOptions = {
-  isChatmail: boolean
-}
-
-/**
- * extend all tests with chatmail option
- */
-export const test = base.extend<TestOptions>({
-  // can be overriden in the config.
-  isChatmail: [true, { option: true }],
-})
+export { test }
 
 /**
  * we skip tests that use instant onboarding against a self-signed relay
@@ -223,15 +209,9 @@ export async function createUser(
   userName: string,
   page: Page,
   existingProfiles: User[],
-  isFirstOnboarding: boolean,
-  useChatmail: boolean = true
+  isFirstOnboarding: boolean
 ): Promise<User> {
-  const user = await createNewProfile(
-    page,
-    userName,
-    isFirstOnboarding,
-    useChatmail
-  )
+  const user = await createNewProfile(page, userName, isFirstOnboarding)
 
   expect(user.id).toBeDefined()
 
@@ -260,7 +240,6 @@ export async function createNewProfile(
   page: Page,
   name: string,
   isFirstOnboarding: boolean,
-  useChatmail: boolean,
   /** The Electron main window blocks `page.evaluate`, so tests there pass their own. */
   writeClipboard: (text: string) => Promise<void> = text =>
     page.evaluate(`navigator.clipboard.writeText('${text}')`)
@@ -277,26 +256,17 @@ export async function createNewProfile(
   // create a new account
   await page.getByTestId('create-account-button').click()
 
+  if (!chatmailServerDomain) {
+    throw new Error('DC_CHATMAIL_DOMAIN env var not set, cannot run tests')
+  }
   let dcAccountLink: string
-  if (useChatmail) {
-    if (!chatmailServerDomain) {
-      throw new Error('DC_CHATMAIL_DOMAIN env var not set, cannot run tests')
-    }
-    if (isIpAddress(chatmailServerDomain)) {
-      // A bare-IP relay can't be onboarded via DCACCOUNT (core would try the
-      // unresolvable `imap.<ip>`), so we create the account on the relay and
-      // use DCLOGIN url to create the profile
-      dcAccountLink = await createAccountOnRelay(chatmailServerDomain)
-    } else {
-      dcAccountLink = `dcaccount:${chatmailServerDomain satisfies string}`
-    }
+  if (isIpAddress(chatmailServerDomain)) {
+    // A bare-IP relay can't be onboarded via DCACCOUNT (core would try the
+    // unresolvable `imap.<ip>`), so we create the account on the relay and
+    // use DCLOGIN url to create the profile
+    dcAccountLink = await createAccountOnRelay(chatmailServerDomain)
   } else {
-    if (!mailServerUrl || mailServerToken == undefined) {
-      throw new Error(
-        'DC_MAIL_SERVER or DC_MAIL_SERVER_TOKEN env var not set, cannot run tests'
-      )
-    }
-    dcAccountLink = `dcaccount:${mailServerUrl satisfies string}//new_email?t=${mailServerToken satisfies string}&n=ci_github`
+    dcAccountLink = `dcaccount:${chatmailServerDomain satisfies string}`
   }
   await writeClipboard(dcAccountLink)
   await clickThroughTestIds(page, ['scan-qr-login', 'paste'])
@@ -447,8 +417,7 @@ export async function createProfiles(
   number: number,
   existingProfiles: User[],
   page: Page,
-  browserName: string,
-  useChatmail: boolean = true
+  browserName: string
 ): Promise<void> {
   const hasProfileWithName = (name: string): boolean => {
     let hasProfile = false
@@ -470,7 +439,7 @@ export async function createProfiles(
       throw new Error('not enough userNames')
     }
     if (!hasProfileWithName(name)) {
-      await createUser(name, page, existingProfiles, n === 0, useChatmail)
+      await createUser(name, page, existingProfiles, n === 0)
     } else {
       console.log('User already exists')
     }

@@ -32,13 +32,9 @@ const numberOfProfiles = 1
 // https://playwright.dev/docs/next/test-retries#reuse-single-page-between-tests
 let page: Page
 
-test.beforeAll(async ({ browser, isChatmail }) => {
+test.beforeAll(async ({ browser }) => {
   const contextForProfileCreation = await browser.newContext()
   const pageForProfileCreation = await contextForProfileCreation.newPage()
-
-  console.log(
-    `Running tests with ${isChatmail ? 'isChatmail' : 'plain email'} profiles`
-  )
 
   await reloadPage(pageForProfileCreation)
 

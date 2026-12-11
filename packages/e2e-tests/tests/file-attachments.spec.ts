@@ -39,7 +39,7 @@ const imagePath = path.join(fixturesPath, 'Deltachat-Logo.png')
 const zipPath = path.join(fixturesPath, 'test.zip')
 const audioPath = path.join(fixturesPath, 'test-audio.ogg')
 
-test.beforeAll(async ({ browser, isChatmail }) => {
+test.beforeAll(async ({ browser }) => {
   const contextForProfileCreation = await browser.newContext()
   const pageForProfileCreation = await contextForProfileCreation.newPage()
 
@@ -52,8 +52,7 @@ test.beforeAll(async ({ browser, isChatmail }) => {
     numberOfProfiles,
     existingProfiles,
     pageForProfileCreation,
-    browser.browserType().name(),
-    isChatmail
+    browser.browserType().name()
   )
 
   const userA = getUser(0, existingProfiles)
