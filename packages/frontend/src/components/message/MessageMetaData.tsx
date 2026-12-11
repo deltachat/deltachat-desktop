@@ -14,12 +14,10 @@ import { shouldHideDeliveryStatus } from './messageFunctions'
 
 type Props = {
   messageId: T.Message['id']
-  encrypted: boolean
   fileMime: string | null
   direction?: 'incoming' | 'outgoing'
   status: msgStatus
   error: string | null
-  downloadState: T.DownloadState
   isEdited: boolean
   hasText: boolean
   timestamp: number
@@ -37,11 +35,9 @@ export default function MessageMetaData(props: Props) {
 
   const {
     messageId,
-    encrypted,
     direction,
     status,
     error,
-    downloadState,
     isEdited,
     hasText,
     timestamp,
@@ -60,19 +56,6 @@ export default function MessageMetaData(props: Props) {
         'with-image-no-caption': isMediaWithoutText(hasText, viewType),
       })}
     >
-      {/* FYI the email doesn't need `aria-live`
-      as we don't expect it to get removed. See
-      https://github.com/deltachat/deltachat-desktop/pull/5023#discussion_r2059382983 */}
-      {!encrypted && downloadState === 'Done' && (
-        // if a message is not yet downloaded we don't know if it is encrypted or not
-        <div
-          aria-label={tx('email')}
-          // We should not announce this for _every_ message.
-          // This is available in the "Message info" dialog.
-          aria-hidden={true}
-          className={'email-icon'}
-        />
-      )}
       <div
         className='aria-live-wrapper'
         aria-live='polite'
