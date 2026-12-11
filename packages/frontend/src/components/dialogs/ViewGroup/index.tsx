@@ -449,13 +449,7 @@ function ViewGroupInner(
 
   const listFlags = C.DC_GCL_ADD_SELF
 
-  // We don't allow editing of non encrypted groups (email groups)
-  // i.e. changing name, avatar or recipients
-  // since it cannot be guaranteed that the recipients will adapt
-  // these changes (image is not shown at all in MTAs, group name is
-  // just the subject and recipients are basically just an email
-  // distribution list)
-  const allowEdit = !chatDisabled && group.isEncrypted
+  const allowEdit = !chatDisabled
 
   const showAddMemberDialog = () => {
     openDialog(AddMemberDialog, {
@@ -579,7 +573,7 @@ function ViewGroupInner(
           <RovingTabindexProvider
             wrapperElementRef={groupMemberContactListWrapperRef}
           >
-            {!chatDisabled && group.isEncrypted && memberFilter === '' && (
+            {!chatDisabled && memberFilter === '' && (
               <>
                 {!isBroadcast && (
                   <PseudoListItemAddMember
@@ -601,7 +595,7 @@ function ViewGroupInner(
             )}
             <ContactList
               contacts={filterContacts(groupContacts)}
-              showRemove={!chatDisabled && group.isEncrypted}
+              showRemove={!chatDisabled}
               onClick={contact => {
                 if (contact.id === C.DC_CONTACT_ID_SELF) {
                   return

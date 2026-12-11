@@ -395,7 +395,6 @@ function ChatNavButtons({ chat }: { chat: T.FullChat }) {
         runtimes do not implement `startOutgoingVideoCall`. */}
       {runtime.getRuntimeInfo().target === 'electron' &&
         chat.canSend &&
-        chat.isEncrypted &&
         // Core only allows placing calls in chats of type "single"
         // (but not e.g. in groups consisting of 2 members).
         // https://github.com/chatmail/core/blob/738dc5ce197f589131479801db2fbd0fb0964599/src/calls.rs#L147

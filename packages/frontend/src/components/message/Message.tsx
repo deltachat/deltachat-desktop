@@ -313,10 +313,7 @@ function buildContextMenu(
 
   // Core also refuses to pin messages that failed to send.
   const showPin =
-    chat.isEncrypted &&
-    chat.canSend &&
-    !message.isInfo &&
-    message.state !== C.DC_STATE_OUT_FAILED
+    chat.canSend && !message.isInfo && message.state !== C.DC_STATE_OUT_FAILED
 
   // Only show in groups, don't show on info messages or outgoing messages
   const showReplyPrivately =

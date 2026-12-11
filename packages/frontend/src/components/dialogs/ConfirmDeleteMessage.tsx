@@ -40,7 +40,7 @@ export default function ConfirmDeleteMessageDialog(props: Props) {
 
   const deleteForAllPossibleFetch = useFetch(
     useCallback(async () => {
-      if (!chat.canSend || chat.isSelfTalk || !chat.isEncrypted) {
+      if (!chat.canSend || chat.isSelfTalk) {
         return false
       }
 
@@ -80,14 +80,7 @@ export default function ConfirmDeleteMessageDialog(props: Props) {
         return false
       }
       return true
-    }, [
-      accountId,
-      chat.canSend,
-      chat.isEncrypted,
-      chat.isSelfTalk,
-      loadedMessages,
-      messageIds,
-    ]),
+    }, [accountId, chat.canSend, chat.isSelfTalk, loadedMessages, messageIds]),
     []
   )
 

@@ -27,17 +27,13 @@ const log = getLogger('ChatListContextMenu')
  * When true, the menu shows "Leave" instead of "Delete Chat".
  */
 export function canLeaveChat(
-  chat: Pick<
-    ChatListItem,
-    'chatType' | 'isEncrypted' | 'isSelfInGroup' | 'isContactRequest'
-  >
+  chat: Pick<ChatListItem, 'chatType' | 'isSelfInGroup' | 'isContactRequest'>
 ): boolean {
   if (chat.chatType === 'InBroadcast') {
     return chat.isSelfInGroup
   }
   if (
     chat.chatType === 'Group' &&
-    chat.isEncrypted &&
     chat.isSelfInGroup &&
     !chat.isContactRequest
   ) {
@@ -64,7 +60,6 @@ type ChatListItem = Pick<
   | 'isSelfTalk'
   | 'isSelfInGroup'
   | 'isContactRequest'
-  | 'isEncrypted'
   | 'dmChatContact'
 >
 
@@ -85,7 +80,6 @@ export function fullChatToChatListItem(chat: T.FullChat): ChatListItem {
     isSelfTalk: chat.isSelfTalk,
     isSelfInGroup: chat.selfInGroup,
     isContactRequest: chat.isContactRequest,
-    isEncrypted: chat.isEncrypted,
     // https://github.com/chatmail/core/blob/a3328ea2de1e675b1418b4e2ca0c23f88828c558/deltachat-jsonrpc/src/api/types/chat_list.rs#L130-L146
     dmChatContact:
       chat.chatType === 'Single' && chat.contactIds.length > 0
@@ -459,8 +453,7 @@ export function useChatContextMenu(): {
       relatedChat &&
       relatedChat.canSend &&
       relatedChat.chatType !== 'InBroadcast' &&
-      relatedChat.chatType !== 'Mailinglist' &&
-      relatedChat.isEncrypted && {
+      relatedChat.chatType !== 'Mailinglist' && {
         label: tx('ephemeral_messages'),
         action: onDisappearingMessages,
       }
@@ -513,10 +506,12 @@ export function useChatContextMenu(): {
       archive,
       { type: 'separator' },
       ...(!isMainView ? viewEditMenuItems : []),
-      // Clone Group
+      // Clone Group, except legacy unencrypted groups,
+      // which are read-only and have no members
       isMainView &&
         relatedChat &&
-        isGroup && {
+        isGroup &&
+        relatedChat.isEncrypted && {
           label: tx('clone_chat'),
           action: () => {
             openDialog(CloneChat, { chatTemplateId: relatedChat.id })
