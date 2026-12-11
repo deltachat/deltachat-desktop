@@ -254,9 +254,19 @@ test('send contact as vCard', async () => {
     userA.name
   )
   await receivedContactMessage.getByRole('button', { name: userA.name }).click()
-  await expect(page.getByRole('dialog')).toContainText(
-    `Chat with ${userA.name}?`
-  )
+  const confirmDialog = page.getByRole('dialog')
+  await expect(confirmDialog).toContainText(`Chat with ${userA.name}?`)
+  await confirmDialog.getByRole('button', { name: 'OK' }).click()
+
+  await expect(
+    page
+      .getByLabel('Chats')
+      .getByRole('tablist')
+      .getByRole('tab', { selected: true })
+  ).toContainText(userA.name)
+  await expect(
+    page.locator('textarea.create-or-edit-message-input')
+  ).toBeVisible()
 })
 
 test('global audio player shows sender and jumps to message', async () => {

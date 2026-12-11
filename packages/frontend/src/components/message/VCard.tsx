@@ -8,6 +8,8 @@ import { createChatByContactId } from '../../backend/chat'
 import useChat from '../../hooks/chat/useChat'
 import useTranslationFunction from '../../hooks/useTranslationFunction'
 import useConfirmationDialog from '../../hooks/dialog/useConfirmationDialog'
+import useDialog from '../../hooks/dialog/useDialog'
+import EstablishEncryptionDialog from '../dialogs/EstablishEncryptionDialog'
 import { CssWithAvatarColor } from '../Avatar'
 import { avatarInitial } from '@deltachat-desktop/shared/avatarInitial'
 
@@ -15,6 +17,9 @@ import { avatarInitial } from '@deltachat-desktop/shared/avatarInitial'
  * displays a VCard attachement with avatar, mail & name
  * onClick imports VCard and creates chat
  * (only first if multiple contacts are included in VCard)
+ *
+ * A chat can only be started if the VCard contains a valid key,
+ * otherwise the user is told how to establish encryption.
  */
 export default function VCardComponent({
   message,
@@ -26,32 +31,40 @@ export default function VCardComponent({
   const { selectChat } = useChat()
   const accountId = selectedAccountId()
   const openConfirmationDialog = useConfirmationDialog()
+  const { openDialog } = useDialog()
   const tx = useTranslationFunction()
   if (!message.vcardContact) {
     return null
   }
-  const { displayName, addr } = message.vcardContact
-  const startChatWithContact = async (addr: string) => {
+  const { displayName, key } = message.vcardContact
+  const startChatWithContact = async () => {
+    if (!key) {
+      openDialog(EstablishEncryptionDialog)
+      return
+    }
     const confirmed = await openConfirmationDialog({
       message: tx('ask_start_chat_with', displayName),
       confirmLabel: tx('ok'),
     })
     if (!confirmed) {
-      return null
+      return
     }
     const contactIds = await BackendRemote.rpc.importVcard(
       accountId,
       message.file ?? '' // vCard messages always have a file property
     )
-    const chatId = await createChatByContactId(accountId, contactIds[0])
-    if (chatId) {
-      await BackendRemote.rpc.createContact(accountId, addr, displayName)
-      selectChat(selectedAccountId(), chatId)
+    // core imports a contact without key if the key can't be decoded
+    const contact = await BackendRemote.rpc.getContact(accountId, contactIds[0])
+    if (!contact.isKeyContact) {
+      openDialog(EstablishEncryptionDialog)
+      return
     }
+    const chatId = await createChatByContactId(accountId, contact.id)
+    selectChat(selectedAccountId(), chatId)
   }
   return (
     <VisualVCardComponent
-      onClick={() => startChatWithContact(addr)}
+      onClick={startChatWithContact}
       tabindexForInteractiveContents={tabindexForInteractiveContents}
       vcardContact={message.vcardContact}
     />
