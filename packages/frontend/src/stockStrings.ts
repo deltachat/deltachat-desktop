@@ -153,9 +153,6 @@ export async function updateCoreStrings() {
     [C.DC_STR_CHAT_PROTECTION_ENABLED]: tx(
       'chat_protection_enabled_tap_to_learn_more'
     ),
-    [C.DC_STR_INVALID_UNENCRYPTED_MAIL]: tx(
-      'invalid_unencrypted_tap_to_learn_more'
-    ),
     [C.DC_STR_BACKUP_TRANSFER_QR]: tx('multidevice_qr_subtitle'),
     [C.DC_STR_BACKUP_TRANSFER_MSG_BODY]: tx(
       'multidevice_transfer_done_devicemsg'
@@ -174,7 +171,6 @@ export async function updateCoreStrings() {
     [C.DC_STR_INCOMING_VIDEO_CALL]: tx('video_call'),
     [C.DC_STR_OUTGOING_VIDEO_CALL]: tx('video_call'),
     [C.DC_STR_MISSED_CALL]: tx('missed_call'),
-    [C.DC_STR_CHAT_UNENCRYPTED_EXPLANATON]: tx('chat_unencrypted_explanation'),
     [C.DC_STR_SECURE_JOIN_CHANNEL_QR_DESC]: tx('qrshow_join_channel_hint'),
     [C.DC_STR_MSG_YOU_JOINED_CHANNEL]: tx('you_joined_the_channel'),
     [C.DC_STR_REMOVE_MEMBER]: tx('member_x_removed'),
@@ -193,6 +189,8 @@ export async function updateCoreStrings() {
     [C.DC_STR_ADD_YOU_BY]: tx('add_you_by_other'),
     [C.DC_STR_REMOVE_YOU]: tx('member_you_removed'),
     [C.DC_STR_REMOVE_YOU_BY]: tx('remove_you_by_other'),
+
+    [C.DC_STR_NO_MORE_UNENCRYPTED]: tx('devicemsg_no_more_unencrypted'),
   }
 
   await BackendRemote.rpc.setStockStrings(strings)

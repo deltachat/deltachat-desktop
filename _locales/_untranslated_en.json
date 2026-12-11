@@ -109,5 +109,8 @@
   },
   "set_for_everyone": {
     "message": "Set for Everyone"
+  },
+  "devicemsg_no_more_unencrypted": {
+    "message": "To improve security further, Delta Chat does not support sending and receiving unencrypted messages anymore.\n\nIf you were using unencrypted chats in the past, they are not lost and remain readable. To keep sending and receiving unencrypted email in the future, use a regular email app."
   }
 }
