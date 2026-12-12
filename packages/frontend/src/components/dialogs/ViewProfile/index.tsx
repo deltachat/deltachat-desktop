@@ -24,7 +24,6 @@ import type { DialogProps } from '../../../contexts/DialogContext'
 import type { T } from '@deltachat/jsonrpc-client'
 import { RovingTabindexProvider } from '../../../contexts/RovingTabindex'
 import { ChatListItemRowChat } from '../../chat/ChatListItemRow'
-import { shouldDisableClickForFullscreen } from '../../Avatar'
 import { getContactStatusLine } from '../../../utils/contactFreshness'
 
 export default function ViewProfile(
@@ -191,11 +190,7 @@ export function ViewProfileInner({
               statusLine && <p className={styles.statusLine}>{statusLine}</p>
             }
             description={statusText}
-            disableFullscreen={
-              isSelfChat ||
-              isDeviceChat ||
-              shouldDisableClickForFullscreen(contact)
-            }
+            disableFullscreen={isSelfChat || isDeviceChat}
           />
         </MessagesDisplayContext.Provider>
         {statusText !== '' && (

@@ -22,7 +22,6 @@ export interface SettingsStoreState {
       bcc_self: string
       delete_device_after: string
       download_limit: string
-      force_encryption: '0' | '1'
       media_quality: string
       who_can_call_me: WhoCanCallMe
       'ui.mentions_enabled': '0' | '1'
@@ -41,7 +40,6 @@ const settingsKeys = [
   'bcc_self',
   'delete_device_after',
   'download_limit',
-  'force_encryption',
   'media_quality',
   'who_can_call_me',
   'ui.mentions_enabled',

@@ -16,7 +16,6 @@ import {
 } from '../../helpers/PseudoListItem'
 import ViewProfile from '../ViewProfile'
 import { avatarInitial } from '@deltachat-desktop/shared/avatarInitial'
-import { shouldDisableClickForFullscreen as shouldDisableFullscreenAvatar } from '../../Avatar'
 import { DeltaInput, DeltaTextarea } from '../../Login-Styles'
 import { BackendRemote, onDCEvent } from '../../../backend-com'
 import { selectedAccountId } from '../../../ScreenController'
@@ -53,12 +52,12 @@ const log = getLogger('ViewGroup')
 /**
  * This dialog is used to for groups of various types:
  * - encrypted groups
- * - non encrypted groups (email groups)
+ * - legacy unencrypted groups, which are read-only
  * - channels if the current account is the sender (chatType == "OutBroadcast")
  *
- * Mailinglists and channels (receiver side) have an own dialog
+ * Channels (receiver side) have an own dialog
  * since you don't see other receivers in those chats
- * (see MailingListProfile)
+ * (see InBroadcastProfile)
  */
 export default function ViewGroup(
   props: {
@@ -449,13 +448,7 @@ function ViewGroupInner(
 
   const listFlags = C.DC_GCL_ADD_SELF
 
-  // We don't allow editing of non encrypted groups (email groups)
-  // i.e. changing name, avatar or recipients
-  // since it cannot be guaranteed that the recipients will adapt
-  // these changes (image is not shown at all in MTAs, group name is
-  // just the subject and recipients are basically just an email
-  // distribution list)
-  const allowEdit = !chatDisabled && group.isEncrypted
+  const allowEdit = !chatDisabled
 
   const showAddMemberDialog = () => {
     openDialog(AddMemberDialog, {
@@ -535,7 +528,7 @@ function ViewGroupInner(
             avatarPath={group.profileImage ? group.profileImage : undefined}
             color={initialGroupState.color}
             displayName={group.name}
-            disableFullscreen={shouldDisableFullscreenAvatar(initialGroupState)}
+            disableFullscreen={false}
             onEdit={allowEdit ? onClickEdit : undefined}
             subtitle={
               <div className='group-profile-subtitle'>
@@ -579,7 +572,7 @@ function ViewGroupInner(
           <RovingTabindexProvider
             wrapperElementRef={groupMemberContactListWrapperRef}
           >
-            {!chatDisabled && group.isEncrypted && memberFilter === '' && (
+            {!chatDisabled && memberFilter === '' && (
               <>
                 {!isBroadcast && (
                   <PseudoListItemAddMember
@@ -601,7 +594,7 @@ function ViewGroupInner(
             )}
             <ContactList
               contacts={filterContacts(groupContacts)}
-              showRemove={!chatDisabled && group.isEncrypted}
+              showRemove={!chatDisabled}
               onClick={contact => {
                 if (contact.id === C.DC_CONTACT_ID_SELF) {
                   return

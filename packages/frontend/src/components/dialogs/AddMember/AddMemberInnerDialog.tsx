@@ -1,5 +1,4 @@
 import React, {
-  ChangeEvent,
   useCallback,
   useContext,
   useEffect,
@@ -11,9 +10,8 @@ import { FixedSizeList } from 'react-window'
 import AutoSizer from 'react-virtualized-auto-sizer'
 import { C } from '@deltachat/jsonrpc-client'
 import type { T } from '@deltachat/jsonrpc-client'
-import { PseudoListItemAddContact } from '../../helpers/PseudoListItem'
 import { ContactListItem } from '../../contact/ContactListItem'
-import { BackendRemote, onDCEvent, Type } from '../../../backend-com'
+import { onDCEvent, Type } from '../../../backend-com'
 import { selectedAccountId } from '../../../ScreenController'
 import { DialogBody, DialogHeader, OkCancelFooterAction } from '../../Dialog'
 import InfiniteLoader from 'react-window-infinite-loader'
@@ -28,7 +26,6 @@ export function AddMemberInnerDialog({
   onOk,
   onSearchChange,
   queryStr,
-  queryStrIsValidEmail,
 
   contactIds,
   contactCache,
@@ -37,13 +34,11 @@ export function AddMemberInnerDialog({
   refreshContacts,
 
   groupMembers,
-  allowAddManually,
 }: {
   onOk: (addMembers: number[]) => void
   onCancel: Parameters<typeof OkCancelFooterAction>[0]['onCancel']
   onSearchChange: (e: React.ChangeEvent<HTMLInputElement>) => void
   queryStr: string
-  queryStrIsValidEmail: boolean
 
   contactIds: number[]
   contactCache: { [id: number]: T.Contact | undefined }
@@ -52,7 +47,6 @@ export function AddMemberInnerDialog({
   refreshContacts: () => void
 
   groupMembers: number[]
-  allowAddManually: boolean
 }) {
   const { tx, writingDirection } = useContext(I18nContext)
   const accountId = selectedAccountId()
@@ -68,10 +62,6 @@ export function AddMemberInnerDialog({
       }),
     [accountId, refreshContacts]
   )
-
-  const [contactsToDeleteOnCancel, setContactsToDeleteOnCancel] = useState<
-    number[]
-  >([])
 
   const addMember = useCallback(
     (contact: Type.Contact) => {
@@ -98,37 +88,12 @@ export function AddMemberInnerDialog({
     [addMember, contactIdsToAdd, removeMember]
   )
 
-  const createNewContact = useCallback(async () => {
-    if (!queryStrIsValidEmail) return
-
-    const contactId = await BackendRemote.rpc.createContact(
-      accountId,
-      queryStr.trim(),
-      null
-    )
-    const contact = await BackendRemote.rpc.getContact(accountId, contactId)
-    toggleMember(contact)
-    setContactsToDeleteOnCancel(value => [...value, contactId])
-    onSearchChange({
-      target: { value: '' },
-    } as ChangeEvent<HTMLInputElement>)
-  }, [accountId, toggleMember, onSearchChange, queryStr, queryStrIsValidEmail])
-
   const _onOk = () => {
     if (contactIdsToAdd.length === 0) {
       return
     }
 
     onOk(contactIdsToAdd.map(member => member.id))
-  }
-
-  const _onCancel = async () => {
-    await Promise.all(
-      contactsToDeleteOnCancel.map(contactId =>
-        BackendRemote.rpc.deleteContact(selectedAccountId(), contactId)
-      )
-    )
-    onCancel()
   }
 
   const inputRef = useRef<HTMLInputElement>(null)
@@ -150,9 +115,7 @@ export function AddMemberInnerDialog({
   useLayoutEffect(applyCSSHacks, [inputRef, contactIdsToAdd])
   useEffect(applyCSSHacks, [])
 
-  const showAddContactManually =
-    queryStr !== '' && contactIds.length === 0 && allowAddManually
-  const itemCount = contactIds.length + (showAddContactManually ? 1 : 0)
+  const itemCount = contactIds.length
 
   const addContactOnKeyDown = (ev: React.KeyboardEvent<HTMLInputElement>) => {
     if (ev.key === 'Enter') {
@@ -219,15 +182,8 @@ export function AddMemberInnerDialog({
               <InfiniteLoader
                 ref={infiniteLoaderRef}
                 itemCount={itemCount}
-                // Careful, keep in mind that the rendered array is not the same as
-                // contactIds, `InfiniteLoader` must not call `loadContacts`
-                // with wrong indices.
-                // See `CreateChatMain` component.
                 loadMoreItems={loadContacts}
-                isItemLoaded={index => {
-                  const isExtraItem = index >= contactIds.length
-                  return isExtraItem ? true : isContactLoaded(index)
-                }}
+                isItemLoaded={isContactLoaded}
                 // minimumBatchSize={100}
               >
                 {({ onItemsRendered, ref }) => (
@@ -244,17 +200,10 @@ export function AddMemberInnerDialog({
                         contactIdsToAdd,
                         contactCache,
                         onCheckboxClick: toggleMember,
-                        onCreateContactCheckboxClick: createNewContact,
-                        queryStr,
-                        queryStrIsValidEmail,
                         itemCount,
                       }}
                       itemCount={itemCount}
-                      itemKey={(index, { contactIds }) =>
-                        // `undefined` for the extra "add contact" item,
-                        // whose index is out of `contactIds` bounds.
-                        contactIds[index] ?? 'addContact'
-                      }
+                      itemKey={(index, { contactIds }) => contactIds[index]}
                       onItemsRendered={onItemsRendered}
                       direction={writingDirection}
                       ref={ref}
@@ -282,7 +231,7 @@ export function AddMemberInnerDialog({
         </div>
       </DialogBody>
       <OkCancelFooterAction
-        onCancel={_onCancel}
+        onCancel={onCancel}
         onOk={_onOk}
         disableOK={contactIdsToAdd.length === 0 ? true : false}
       />
@@ -303,9 +252,6 @@ function AddMemberInnerDialogRow({
     contactIdsToAdd: Type.Contact[]
     contactCache: Parameters<typeof AddMemberInnerDialog>[0]['contactCache']
     onCheckboxClick: (contact: T.Contact) => void
-    onCreateContactCheckboxClick: (contact: T.Contact) => void
-    queryStr: string
-    queryStrIsValidEmail: boolean
     itemCount: number
   }
 }) {
@@ -315,62 +261,11 @@ function AddMemberInnerDialogRow({
     contactIdsToAdd,
     contactCache,
     onCheckboxClick,
-    onCreateContactCheckboxClick,
-    queryStr,
-    queryStrIsValidEmail,
     itemCount,
   } = data
   const ariaAttrs = { 'aria-setsize': itemCount, 'aria-posinset': index + 1 }
 
-  const renderAddContact = () => {
-    if (queryStrIsValidEmail) {
-      const pseudoContact: Type.Contact = {
-        address: queryStr,
-        color: 'lightgrey',
-        authName: '',
-        status: '',
-        displayName: queryStr,
-        id: -1,
-        lastSeen: 0,
-        name: queryStr,
-        profileImage: '',
-        isBlocked: false,
-        freshness: 'Normal',
-        isBot: false,
-        e2eeAvail: false,
-        isKeyContact: false,
-      }
-      return (
-        <ContactListItem
-          tagName='li'
-          style={style}
-          {...ariaAttrs}
-          contact={pseudoContact}
-          showCheckbox={true}
-          checked={false}
-          showRemove={false}
-          onCheckboxClick={onCreateContactCheckboxClick}
-          data-testid='add-pseudo-contact'
-        />
-      )
-    } else {
-      return (
-        <li style={style} {...ariaAttrs}>
-          <PseudoListItemAddContact
-            queryStr={queryStr}
-            queryStrIsEmail={false}
-            onClick={undefined}
-          />
-        </li>
-      )
-    }
-  }
-  const contactId = contactIds[index]
-  if (contactId == undefined) {
-    return renderAddContact()
-  }
-
-  const contact = contactCache[contactId]
+  const contact = contactCache[contactIds[index]]
   if (!contact) {
     // Not loaded yet
     return <li style={style} {...ariaAttrs}></li>

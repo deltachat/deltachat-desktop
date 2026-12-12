@@ -26,17 +26,13 @@ import {
   ChatListItemRowContact,
   ChatListItemRowMessage,
 } from './ChatListItemRow'
-import {
-  PseudoListItemAddContact,
-  PseudoListItemQrSearchResult,
-} from '../helpers/PseudoListItem'
+import { PseudoListItemQrSearchResult } from '../helpers/PseudoListItem'
 import { KeybindAction } from '../../keybindings'
 import { useThemeCssVar } from '../../ThemeManager'
 import { BackendRemote, onDCEvent, Type } from '../../backend-com'
 import { selectedAccountId } from '../../ScreenController'
 import CreateChat from '../dialogs/CreateChat'
 import useChat from '../../hooks/chat/useChat'
-import useCreateChatByContactId from '../../hooks/chat/useCreateChatByContactId'
 import useDialog from '../../hooks/dialog/useDialog'
 import useKeyBindingAction from '../../hooks/useKeyBindingAction'
 import useTranslationFunction, {
@@ -53,7 +49,6 @@ import { useRpcFetch } from '../../hooks/useFetch'
 import useQrSearchResult, {
   type QrSearchResult,
 } from '../../hooks/useQrSearchResult'
-import { useSettingsStore } from '../../stores/settings'
 import { useMultiselect } from '../../hooks/useMultiselect'
 import { getLogger } from '@deltachat-desktop/shared/logger'
 import { useHasChanged2 } from '../../hooks/useHasChanged'
@@ -192,7 +187,6 @@ export default function ChatList(props: {
   showArchivedChats: boolean
   queryStr?: string
   queryChatId: number | null
-  onExitSearch?: () => void
   onChatClick: (chatId: number) => void
 }) {
   const accountId = selectedAccountId()
@@ -454,10 +448,8 @@ export default function ChatList(props: {
                 <ContactAndMessageSearchResults
                   queryStr={queryStr}
                   qrSearchResult={qrSearchResult}
-                  onExitSearch={props.onExitSearch}
                   parentSectionHeight={height}
                   chatsHeight={chatsHeight}
-                  chatListSearchResultsIsEmpty={chatListIds.length === 0}
                   rovingTabindexItemsClassName={rovingTabindexItemsClassName}
                   CHATLISTITEM_CONTACT_HEIGHT={CHATLISTITEM_CONTACT_HEIGHT}
                   CHATLISTITEM_MESSAGE_HEIGHT={CHATLISTITEM_MESSAGE_HEIGHT}
@@ -575,10 +567,8 @@ function SearchInChatResults({
 function ContactAndMessageSearchResults({
   queryStr,
   qrSearchResult,
-  onExitSearch,
   parentSectionHeight,
   chatsHeight,
-  chatListSearchResultsIsEmpty,
   rovingTabindexItemsClassName,
   CHATLISTITEM_CONTACT_HEIGHT,
   CHATLISTITEM_MESSAGE_HEIGHT,
@@ -586,10 +576,8 @@ function ContactAndMessageSearchResults({
 }: {
   queryStr: string
   qrSearchResult: QrSearchResult | null
-  onExitSearch?: () => void
   parentSectionHeight: number
   chatsHeight: (heihgt: number) => number
-  chatListSearchResultsIsEmpty: boolean
   rovingTabindexItemsClassName: string
   CHATLISTITEM_CONTACT_HEIGHT: number
   CHATLISTITEM_MESSAGE_HEIGHT: number
@@ -605,28 +593,10 @@ function ContactAndMessageSearchResults({
     isContactLoaded,
     loadContacts: loadContact,
     contactCache,
-    queryStrIsValidEmail,
   } = useLazyLoadedContacts(0, queryStr)
-
-  const createChatByContactId = useCreateChatByContactId()
 
   const tabindexWrapperElementContacts = useRef<HTMLDivElement>(null)
   const tabindexWrapperElementMessages = useRef<HTMLDivElement>(null)
-
-  const settingsStore = useSettingsStore()[0]
-  const forceEncryption = settingsStore?.settings.force_encryption !== '0'
-
-  const addContactOnClick = async () => {
-    if (!queryStrIsValidEmail || !queryStr) return
-
-    const contactId = await BackendRemote.rpc.createContact(
-      selectedAccountId(),
-      queryStr.trim(),
-      null
-    )
-    await createChatByContactId(accountId, contactId)
-    onExitSearch?.()
-  }
 
   // divider height ------------
 
@@ -641,9 +611,6 @@ function ContactAndMessageSearchResults({
     (DIVIDER_HEIGHT * 3 +
       chatsHeight(height) +
       contactsHeight(height) +
-      (chatListSearchResultsIsEmpty && queryStrIsValidEmail
-        ? CHATLISTITEM_MESSAGE_HEIGHT
-        : 0) +
       (qrSearchResult != null ? CHATLISTITEM_MESSAGE_HEIGHT : 0))
 
   const contactlistData: ChatListContactItemData = useMemo(() => {
@@ -703,16 +670,6 @@ function ContactAndMessageSearchResults({
           >
             {ChatListItemRowContact}
           </ChatListPart>
-          {!forceEncryption &&
-            contactIds.length === 0 &&
-            chatListSearchResultsIsEmpty &&
-            queryStrIsValidEmail && (
-              <PseudoListItemAddContact
-                queryStr={queryStr?.trim() || ''}
-                queryStrIsEmail={queryStrIsValidEmail}
-                onClick={addContactOnClick}
-              />
-            )}
           {qrSearchResult != null && (
             <PseudoListItemQrSearchResult
               result={qrSearchResult}

@@ -12,8 +12,9 @@ import { BackendRemote } from '../../backend-com'
 import { selectedAccountId } from '../../ScreenController'
 import { MessagesDisplayContext } from '../../contexts/MessagesDisplayContext'
 import useChat from '../../hooks/chat/useChat'
-import useCreateChatByEmail from '../../hooks/chat/useCreateChatByEmail'
-import useDialog from '../../hooks/dialog/useDialog'
+import useToast from '../../hooks/useToast'
+import useTranslationFunction from '../../hooks/useTranslationFunction'
+import { runtime } from '@deltachat-desktop/runtime-interface'
 
 const log = getLogger('renderer/message-parser')
 
@@ -116,19 +117,15 @@ function EmailLink({
   email: string
   tabIndex: -1 | 0
 }): React.ReactElement {
-  const accountId = selectedAccountId()
-  const createChatByEmail = useCreateChatByEmail()
-  const { selectChat } = useChat()
-  const { closeAllDialogs } = useDialog()
+  const tx = useTranslationFunction()
+  const showToast = useToast()
 
-  const handleClick: React.MouseEventHandler<HTMLAnchorElement> = async ev => {
+  // An email address alone is not enough to start an encrypted chat
+  const handleClick: React.MouseEventHandler<HTMLAnchorElement> = ev => {
     ev.preventDefault()
     ev.stopPropagation()
-    const chatId = await createChatByEmail(accountId, email)
-    if (chatId) {
-      selectChat(accountId, chatId)
-      closeAllDialogs()
-    }
+    runtime.writeClipboardText(email)
+    showToast(tx('copied_to_clipboard'))
   }
 
   return (

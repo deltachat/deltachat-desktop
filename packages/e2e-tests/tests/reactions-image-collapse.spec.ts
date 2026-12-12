@@ -33,7 +33,7 @@ const fixturesPath = path.join(import.meta.dirname, '..', 'fixtures')
 const imagePath = path.join(fixturesPath, 'Deltachat-Logo.png')
 const testGroupName = 'Reactions Collapse Test Group'
 
-test.beforeAll(async ({ browser, isChatmail }) => {
+test.beforeAll(async ({ browser }) => {
   const ctx = await browser.newContext()
   const setupPage = await ctx.newPage()
   await reloadPage(setupPage)
@@ -44,8 +44,7 @@ test.beforeAll(async ({ browser, isChatmail }) => {
     numberOfProfiles,
     existingProfiles,
     setupPage,
-    browser.browserType().name(),
-    isChatmail
+    browser.browserType().name()
   )
 
   const userA = getUser(0, existingProfiles)

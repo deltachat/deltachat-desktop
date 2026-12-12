@@ -14,13 +14,7 @@ import type { getMessageFunction } from '@deltachat-desktop/shared/localize'
 export function getContactStatusLine(
   contact: Pick<
     T.Contact,
-    | 'id'
-    | 'isBlocked'
-    | 'isKeyContact'
-    | 'address'
-    | 'isBot'
-    | 'freshness'
-    | 'lastSeen'
+    'id' | 'isBlocked' | 'isBot' | 'freshness' | 'lastSeen'
   >,
   tx: getMessageFunction,
   oldOnly: boolean
@@ -29,8 +23,6 @@ export function getContactStatusLine(
     return null
   } else if (contact.isBlocked) {
     return tx('contact_blocked')
-  } else if (!contact.isKeyContact) {
-    return contact.address
   } else if (contact.isBot) {
     return tx('bot')
   } else if (contact.freshness === 'RecentlySeen') {

@@ -41,11 +41,7 @@ const numberOfProfiles = 2
 // https://playwright.dev/docs/next/test-retries#reuse-single-page-between-tests
 let page: Page
 
-test.beforeAll(async ({ browser, isChatmail }) => {
-  console.log(
-    `Running tests with ${isChatmail ? 'chatmail' : 'plain email'} profiles`
-  )
-
+test.beforeAll(async ({ browser }) => {
   const contextForProfiles = await browser.newContext()
   const pageForProfiles = await contextForProfiles.newPage()
 
@@ -81,34 +77,10 @@ test.afterAll(async ({ browser }) => {
   await context.close()
 })
 
-test('create profiles', async ({ browserName, isChatmail }) => {
+test('create profiles', async ({ browserName }) => {
   test.setTimeout(120_000)
-  await createProfiles(
-    numberOfProfiles,
-    existingProfiles,
-    page,
-    browserName,
-    isChatmail
-  )
+  await createProfiles(numberOfProfiles, existingProfiles, page, browserName)
   expect(existingProfiles.length).toBe(numberOfProfiles)
-})
-
-test('check "New Email" option presence', async ({ isChatmail }) => {
-  await page.locator('#new-chat-button').click()
-
-  await expect(page.getByRole('button', { name: 'New Group' })).toBeVisible()
-
-  // Since we're on a Chatmail server, this button is not supposed to be shown.
-  const newEmailButton = page.getByRole('button', { name: 'New Email' })
-  if (isChatmail) {
-    await expect(newEmailButton).not.toBeVisible()
-    // Same button, but double-check, by ID.
-    await expect(page.locator('#newemail')).not.toBeVisible({ timeout: 1 })
-  } else {
-    await expect(newEmailButton).toBeVisible()
-  }
-
-  await page.getByRole('dialog').press('Escape')
 })
 
 test('start chat with user', async ({ browserName }) => {

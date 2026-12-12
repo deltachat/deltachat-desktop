@@ -30,7 +30,7 @@ const groupInviteMessage = `${userNames[0]} invited you to join this group`
 // https://playwright.dev/docs/next/test-retries#reuse-single-page-between-tests
 let page: Page
 
-test.beforeAll(async ({ browser, isChatmail }) => {
+test.beforeAll(async ({ browser }) => {
   const contextForProfileCreation = await browser.newContext()
   const pageForProfileCreation = await contextForProfileCreation.newPage()
   await reloadPage(pageForProfileCreation)
@@ -43,8 +43,7 @@ test.beforeAll(async ({ browser, isChatmail }) => {
     numberOfProfiles,
     existingProfiles,
     pageForProfileCreation,
-    browser.browserType().name(),
-    isChatmail
+    browser.browserType().name()
   )
 
   await contextForProfileCreation.close()
@@ -101,24 +100,6 @@ test('Select group image by clicking the avatar when creating a group', async ()
   await expect(
     page.getByRole('button', { name: 'Select Group Image' }).locator('img')
   ).toBeVisible()
-})
-
-test('check "New Email" option presence', async ({ isChatmail }) => {
-  await page.locator('#new-chat-button').click()
-
-  await expect(page.getByRole('button', { name: 'New Group' })).toBeVisible()
-
-  // Since we're on a Chatmail server, this button is not supposed to be shown.
-  const newEmailButton = page.getByRole('button', { name: 'New Email' })
-  if (isChatmail) {
-    await expect(newEmailButton).not.toBeVisible()
-    // Same button, but double-check, by ID.
-    await expect(page.locator('#newemail')).not.toBeVisible({ timeout: 1 })
-  } else {
-    await expect(newEmailButton).toBeVisible()
-  }
-
-  await page.getByRole('dialog').press('Escape')
 })
 
 test('Invite existing user to group', async ({ browserName }) => {

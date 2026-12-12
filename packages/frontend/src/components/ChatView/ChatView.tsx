@@ -7,7 +7,7 @@ import NoChatSelected from '../NoChatSelected'
 import useChat from '../../hooks/chat/useChat'
 import { RecoverableCrashScreen } from '../screens/RecoverableCrashScreen'
 import { Avatar } from '../Avatar'
-import MailingListProfile from '../dialogs/MailingListProfile'
+import InBroadcastProfile from '../dialogs/InBroadcastProfile'
 import { useDesktopSettingsStore } from '../../stores/settings'
 import { BackendRemote } from '../../backend-com'
 import Button from '../Button'
@@ -196,12 +196,6 @@ function chatSubtitle(chat: T.FullChat, firstContact: T.Contact | null) {
       } else {
         return '…'
       }
-    } else if (chat.chatType === 'Mailinglist') {
-      if (chat.mailingListAddress) {
-        return `${tx('mailing_list')} – ${chat.mailingListAddress}`
-      } else {
-        return tx('mailing_list')
-      }
     } else if (chat.chatType === 'InBroadcast') {
       return tx('channel')
     } else if (chat.chatType === 'OutBroadcast') {
@@ -244,9 +238,9 @@ function ChatHeading({ chat, hidden }: { chat: T.FullChat; hidden: boolean }) {
       return
     }
 
-    if (chat.chatType === 'InBroadcast' || chat.chatType === 'Mailinglist') {
-      openDialog(MailingListProfile, {
-        chat: chat as T.FullChat & { chatType: 'InBroadcast' | 'Mailinglist' },
+    if (chat.chatType === 'InBroadcast') {
+      openDialog(InBroadcastProfile, {
+        chat: chat as T.FullChat & { chatType: 'InBroadcast' },
         accountId,
       })
     } else if (chat.chatType === 'Group' || chat.chatType === 'OutBroadcast') {
@@ -277,11 +271,6 @@ function ChatHeading({ chat, hidden }: { chat: T.FullChat; hidden: boolean }) {
       break
     }
     case 'InBroadcast': {
-      // We don't have a more appropriate one
-      buttonLabel = tx('menu_view_profile')
-      break
-    }
-    case 'Mailinglist': {
       // We don't have a more appropriate one
       buttonLabel = tx('menu_view_profile')
       break
@@ -395,7 +384,6 @@ function ChatNavButtons({ chat }: { chat: T.FullChat }) {
         runtimes do not implement `startOutgoingVideoCall`. */}
       {runtime.getRuntimeInfo().target === 'electron' &&
         chat.canSend &&
-        chat.isEncrypted &&
         // Core only allows placing calls in chats of type "single"
         // (but not e.g. in groups consisting of 2 members).
         // https://github.com/chatmail/core/blob/738dc5ce197f589131479801db2fbd0fb0964599/src/calls.rs#L147

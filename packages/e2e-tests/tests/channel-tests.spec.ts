@@ -25,7 +25,7 @@ const numberOfProfiles = 3
 // https://playwright.dev/docs/next/test-retries#reuse-single-page-between-tests
 let page: Page
 
-test.beforeAll(async ({ browser, isChatmail }) => {
+test.beforeAll(async ({ browser }) => {
   const contextForProfileCreation = await browser.newContext()
   const pageForProfileCreation = await contextForProfileCreation.newPage()
   await reloadPage(pageForProfileCreation)
@@ -38,8 +38,7 @@ test.beforeAll(async ({ browser, isChatmail }) => {
     numberOfProfiles,
     existingProfiles,
     pageForProfileCreation,
-    browser.browserType().name(),
-    isChatmail
+    browser.browserType().name()
   )
 
   await contextForProfileCreation.close()
@@ -391,7 +390,7 @@ test('channel profile three-dot menu shows encryption info', async () => {
   const userB = existingProfiles[1]
 
   // userB is a subscriber, so opening the channel
-  // profile shows the MailingListProfile dialog
+  // profile shows the InBroadcastProfile dialog
   await switchToProfile(page, userB.id)
   const channelChatItemB = page
     .locator('.chat-list .chat-list-item')
@@ -402,7 +401,7 @@ test('channel profile three-dot menu shows encryption info', async () => {
   await page.getByTestId('chat-info-button').click()
 
   // Open the three-dot menu and pick "Encryption Info"
-  await page.getByTestId('mailing-list-profile-menu').click()
+  await page.getByTestId('in-broadcast-profile-menu').click()
   await page.getByTestId('encryption-info').click({ force: true })
 
   const encryptionInfoDialog = page

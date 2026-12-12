@@ -23,10 +23,6 @@
       color: white;
     }
 
-    .email-icon {
-      @include mixins.color-svg('./images/icons/email.svg', white, 125%);
-    }
-
     .saved-message-icon {
       @include mixins.color-svg(
         './images/icons/bookmark-filled.svg',
@@ -95,14 +91,12 @@
   }
 
   .location-icon,
-  .email-icon,
   .saved-message-icon,
   .pinned-message-icon,
   .viewCountIcon {
     display: inline-block;
   }
   .location-icon,
-  .email-icon,
   .saved-message-icon,
   .pinned-message-icon {
     width: 12px;

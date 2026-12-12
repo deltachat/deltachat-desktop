@@ -88,10 +88,7 @@ export function useLazyLoadedContacts(
   queryStr: string | undefined
 ) {
   const accountId = selectedAccountId()
-  const { contactIds, queryStrIsValidEmail, refreshContacts } = useContactIds(
-    listFlags,
-    queryStr
-  )
+  const { contactIds, refreshContacts } = useContactIds(listFlags, queryStr)
 
   // TODO perf: shall we use Map instead of an object?
   // Or does it not matter since there is not going to be too many contacts?
@@ -128,8 +125,6 @@ export function useLazyLoadedContacts(
     loadContacts,
     contactCache,
 
-    queryStrIsValidEmail,
-
     /** Useful when e.g. a contact got deleted or added. */
     refreshContacts,
   }
@@ -154,35 +149,7 @@ function useContactIds(listFlags: number, queryStr: string | undefined) {
     log.error('Failed to fetch cotnact IDs', contactIdsFetch.result.err)
   }
 
-  const queryStrMayBeValidEmail =
-    trimmedQueryStr != undefined && trimmedQueryStr.length > 2
-  const queryStrIsValidEmailFetch = useFetch(
-    useMemo(
-      () =>
-        asyncThrottle(
-          BackendRemote.rpc.checkEmailValidity.bind(BackendRemote.rpc),
-          100
-        ),
-      []
-    ),
-    queryStrMayBeValidEmail ? [trimmedQueryStr] : null
-  )
-  if (queryStrIsValidEmailFetch?.result?.ok === false) {
-    log.error(
-      'Failed to checkEmailValidity',
-      queryStrIsValidEmailFetch.result.err
-    )
-  }
-  const queryStrIsValidEmail =
-    (queryStrMayBeValidEmail &&
-      queryStrIsValidEmailFetch?.lingeringResult?.ok &&
-      queryStrIsValidEmailFetch.lingeringResult.value) ??
-    false
-
   return {
-    queryStrIsValidEmail,
-    queryStrIsValidEmailFetch,
-
     contactIds: contactIdsFetch.lingeringResult?.ok
       ? contactIdsFetch.lingeringResult.value
       : [],
