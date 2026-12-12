@@ -57,7 +57,7 @@ export const Link = ({
           : `https://${punycode.punycode_encoded_url}`,
       })
     } else {
-      openLinkSafely(accountId, scheme ? target : `https://${target}`)
+      openLinkSafely(scheme ? target : `https://${target}`)
     }
   }
 
@@ -83,7 +83,6 @@ function PunycodeUrlConfirmationDialog(
 ) {
   const tx = useTranslationFunction()
   const openLinkSafely = useOpenLinkSafely()
-  const accountId = selectedAccountId()
 
   return (
     <Dialog onClose={props.onClose}>
@@ -134,7 +133,7 @@ function PunycodeUrlConfirmationDialog(
           <FooterActionButton
             onClick={() => {
               props.onClose()
-              openLinkSafely(accountId, props.asciiUrl)
+              openLinkSafely(props.asciiUrl)
             }}
           >
             {tx('open')}
