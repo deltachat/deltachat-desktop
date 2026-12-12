@@ -369,23 +369,6 @@ export default function useProcessQR() {
         return callback?.()
       }
 
-      // DC_FPR_OK: Verify contact fingerprint
-      if (qr.kind === 'fprOk') {
-        const contact = await BackendRemote.rpc.getContact(
-          accountId,
-          qr.contact_id
-        )
-
-        // TODO apparently we are supposed to suggest
-        // to start the chat with this contact.
-        const _userConfirmed = await openConfirmationDialog({
-          message: `The fingerprint of ${contact.displayName} is valid!`,
-          confirmLabel: tx('ok'),
-        })
-
-        return callback?.()
-      }
-
       /**
        * Handle withdraw/revive actions for contacts, groups, and channels
        */

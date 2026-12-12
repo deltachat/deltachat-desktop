@@ -49,17 +49,14 @@ export default function VCardComponent({
     if (!confirmed) {
       return
     }
-    const contactIds = await BackendRemote.rpc.importVcard(
+    const [contactId] = await BackendRemote.rpc.importVcard(
       accountId,
       message.file ?? '' // vCard messages always have a file property
     )
-    // core imports a contact without key if the key can't be decoded
-    const contact = await BackendRemote.rpc.getContact(accountId, contactIds[0])
-    if (!contact.isKeyContact) {
-      openDialog(EstablishEncryptionDialog)
+    if (contactId === undefined) {
       return
     }
-    const chatId = await createChatByContactId(accountId, contact.id)
+    const chatId = await createChatByContactId(accountId, contactId)
     selectChat(selectedAccountId(), chatId)
   }
   return (

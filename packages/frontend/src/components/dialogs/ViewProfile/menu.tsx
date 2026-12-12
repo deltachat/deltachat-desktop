@@ -217,28 +217,24 @@ function ShareProfileDialog(
     onClose()
     onParentClose()
 
-    if (contact.isKeyContact) {
-      // Use the current account for makeVcard because the contact belongs to it
-      const vcard = await BackendRemote.rpc.makeVcard(currentAccountId, [
-        contact.id,
-      ])
+    // Use the current account for makeVcard because the contact belongs to it
+    const vcard = await BackendRemote.rpc.makeVcard(currentAccountId, [
+      contact.id,
+    ])
 
-      const filePath = await runtime.writeTempFile('contact.vcard', vcard)
+    const filePath = await runtime.writeTempFile('contact.vcard', vcard)
 
-      await createDraftMessage(
-        targetAccountId,
-        chatId,
-        null, // text
-        {
-          name: `${contact.displayName}.vcard`,
-          path: filePath,
-          viewType: 'Vcard',
-          deleteTempFileWhenDone: true,
-        }
-      )
-    } else {
-      await createDraftMessage(targetAccountId, chatId, contact.address)
-    }
+    await createDraftMessage(
+      targetAccountId,
+      chatId,
+      null, // text
+      {
+        name: `${contact.displayName}.vcard`,
+        path: filePath,
+        viewType: 'Vcard',
+        deleteTempFileWhenDone: true,
+      }
+    )
   }
 
   return (
