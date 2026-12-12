@@ -321,15 +321,16 @@ export async function createNewProfile(
  * Assumes that the "Add Profile" dialog is already open
  * (which is the case if there are no accounts).
  */
-export async function importDummyProfileFromBackup(page: Page) {
+export async function importDummyProfileFromBackup(
+  page: Page,
+  backupFileName = 'dummy-account-backup.tar'
+) {
   await page.getByRole('button', { name: 'I Already Have a Profile' }).click()
 
   const fileChooserPromise = page.waitForEvent('filechooser')
   await page.getByRole('button', { name: 'Restore from Backup' }).click()
   const fileChooser = await fileChooserPromise
-  await fileChooser.setFiles(
-    path.join(fixturesPath, 'dummy-account-backup.tar')
-  )
+  await fileChooser.setFiles(path.join(fixturesPath, backupFileName))
 }
 
 export async function getProfile(
