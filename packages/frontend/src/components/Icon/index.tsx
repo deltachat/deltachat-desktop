@@ -4,7 +4,6 @@ import classNames from 'classnames'
 import styles from './styles.module.scss'
 
 export type IconName =
-  | 'apps'
   | 'archive'
   | 'arrow-left'
   | 'audio-muted'
@@ -24,6 +23,7 @@ export type IconName =
   | 'eye-open'
   | 'favorite'
   | 'forum'
+  | 'gallery'
   | 'image'
   | 'image_outline'
   | 'info'
@@ -38,6 +38,7 @@ export type IconName =
   | 'person'
   | 'person-filled'
   | 'phone'
+  | 'phone-apps'
   | 'plus'
   | 'proxy-connected'
   | 'proxy-disabled'

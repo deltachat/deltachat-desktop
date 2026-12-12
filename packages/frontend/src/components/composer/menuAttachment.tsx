@@ -198,7 +198,7 @@ export default function MenuAttachment({
   if (selectedChat?.chatType !== 'OutBroadcast') {
     // apps don't work (yet) well for channels
     menu.splice(1, 0, {
-      icon: 'apps',
+      icon: 'phone-apps',
       label: tx('webxdc_app'),
       action: selectAppPicker.bind(null),
       dataTestid: 'open-app-picker',

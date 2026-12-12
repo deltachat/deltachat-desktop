@@ -377,7 +377,7 @@ function ChatNavButtons({ chat }: { chat: T.FullChat }) {
         title={tx('apps_and_media')}
         className={styles.navbarButton}
         coloring='navbar'
-        icon='apps'
+        icon='gallery'
         size={22}
       />
       {desktopSettingsStore?.enableOnDemandLocationStreaming && (
