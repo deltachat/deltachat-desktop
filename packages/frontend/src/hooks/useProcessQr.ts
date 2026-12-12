@@ -247,7 +247,7 @@ export default function useProcessQR() {
 
       // Scanned string is actually a link to an email address
       if (url.toLowerCase().startsWith('mailto:')) {
-        await openMailtoLink(accountId, url)
+        await openMailtoLink(url)
         return callback?.()
       }
 
