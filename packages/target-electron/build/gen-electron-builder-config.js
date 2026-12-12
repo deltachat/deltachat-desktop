@@ -71,14 +71,9 @@ build.extraMetadata.desktopName = `${appName}.desktop`
 build['protocols'] = [
   {
     name: 'QR code data',
-    role: 'Viewer',
-    schemes: ['openpgp4fpr', 'dcaccount', 'dclogin'],
-  },
-  {
-    name: 'Send Mails via MailTo Scheme',
     // https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html#//apple_ref/doc/uid/TP40009249-102207-TPXREF115
     role: 'Viewer',
-    schemes: ['mailto'],
+    schemes: ['openpgp4fpr', 'dcaccount', 'dclogin'],
   },
 ]
 
