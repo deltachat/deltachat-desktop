@@ -109,5 +109,8 @@
   },
   "set_for_everyone": {
     "message": "Set for Everyone"
+  },
+  "qrshow_cant_scan_code": {
+    "message": "Can't scan the code?"
   }
 }

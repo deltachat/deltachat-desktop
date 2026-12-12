@@ -51,11 +51,12 @@ export default function ChatListHeader({
     if (accountId == undefined) {
       return
     }
-    const [qrCode, qrCodeSVG] =
-      await BackendRemote.rpc.getChatSecurejoinQrCodeSvg(accountId, null)
+    const qrCode = await BackendRemote.rpc.getChatSecurejoinQrCode(
+      accountId,
+      null
+    )
     openDialog(QrCode, {
       qrCode,
-      qrCodeSVG,
       scanContext: SCAN_CONTEXT_TYPE.DEFAULT,
     })
   }, [openDialog, accountId])

@@ -135,11 +135,12 @@ export function usePaletteCommands({
         icon: 'qr',
         label: tx('menu_new_contact'),
         run: async () => {
-          const [qrCode, qrCodeSVG] =
-            await BackendRemote.rpc.getChatSecurejoinQrCodeSvg(accountId, null)
+          const qrCode = await BackendRemote.rpc.getChatSecurejoinQrCode(
+            accountId,
+            null
+          )
           openDialog(QrCode, {
             qrCode,
-            qrCodeSVG,
             selectScan: true,
             scanContext: SCAN_CONTEXT_TYPE.DEFAULT,
           })

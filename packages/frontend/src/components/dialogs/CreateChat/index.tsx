@@ -221,11 +221,12 @@ function CreateChatMain(props: CreateChatMainProps) {
   )
 
   const openQRScan = async () => {
-    const [qrCode, qrCodeSVG] =
-      await BackendRemote.rpc.getChatSecurejoinQrCodeSvg(accountId, null)
+    const qrCode = await BackendRemote.rpc.getChatSecurejoinQrCode(
+      accountId,
+      null
+    )
     openDialog(QrCode, {
       qrCode,
-      qrCodeSVG,
       selectScan: true,
       scanContext: SCAN_CONTEXT_TYPE.DEFAULT,
     })

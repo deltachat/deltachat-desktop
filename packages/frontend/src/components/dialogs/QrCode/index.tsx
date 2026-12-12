@@ -6,31 +6,34 @@ import Dialog, {
   DialogContent,
   DialogFooter,
   FooterActions,
-} from '../Dialog'
-import FooterActionButton from '../Dialog/FooterActionButton'
-import { QrReader, QrCodeScanRef } from '../QrReader'
+} from '../../Dialog'
+import FooterActionButton from '../../Dialog/FooterActionButton'
+import { QrReader, QrCodeScanRef } from '../../QrReader'
 
-import { BackendRemote } from '../../backend-com'
+import { BackendRemote } from '../../../backend-com'
 import { getLogger } from '@deltachat-desktop/shared/logger'
 
-import useContextMenu from '../../hooks/useContextMenu'
-import useProcessQr from '../../hooks/useProcessQr'
-import useTranslationFunction from '../../hooks/useTranslationFunction'
-import { selectedAccountId } from '../../ScreenController'
+import useContextMenu from '../../../hooks/useContextMenu'
+import useProcessQr from '../../../hooks/useProcessQr'
+import useTranslationFunction from '../../../hooks/useTranslationFunction'
+import { selectedAccountId } from '../../../ScreenController'
 
-import useDialog from '../../hooks/dialog/useDialog'
-import type { DialogProps } from '../../contexts/DialogContext'
-import useAlertDialog from '../../hooks/dialog/useAlertDialog'
-import useToast from '../../hooks/useToast'
-import QrCodeCopyConfirmationDialog from './QrCodeCopyConfirmationDialog'
-import { useRpcFetch } from '../../hooks/useFetch'
-import { SCAN_CONTEXT_TYPE } from '../../hooks/useProcessQr'
+import useDialog from '../../../hooks/dialog/useDialog'
+import type { DialogProps } from '../../../contexts/DialogContext'
+import useAlertDialog from '../../../hooks/dialog/useAlertDialog'
+import useToast from '../../../hooks/useToast'
+import QrCodeCopyConfirmationDialog from '../QrCodeCopyConfirmationDialog'
+import { useRpcFetch } from '../../../hooks/useFetch'
+import { SCAN_CONTEXT_TYPE } from '../../../hooks/useProcessQr'
+
+import styles from './styles.module.scss'
 
 const log = getLogger('renderer/dialogs/QrCode')
 
+export const qrDialogClassName = styles.qrDialog
+
 type Props = {
   selectScan?: true
-  qrCodeSVG: string
   qrCode: string
   scanContext: SCAN_CONTEXT_TYPE
 }
@@ -42,7 +45,6 @@ type Props = {
  */
 export default function QrCode({
   selectScan,
-  qrCodeSVG,
   qrCode,
   scanContext,
   onClose,
@@ -59,13 +61,17 @@ export default function QrCode({
   if (displaynameFetch?.result?.ok === false) {
     log.error(displaynameFetch.result.err)
   }
-  const selfName = displaynameFetch?.loading
-    ? ''
-    : (displaynameFetch?.result?.ok ? displaynameFetch.result.value : null) ||
-      tx('unnamed')
+  const selfName =
+    (displaynameFetch?.result?.ok ? displaynameFetch.result.value : null) ||
+    tx('unnamed')
 
   return (
-    <Dialog onClose={onClose} dataTestid='qr-dialog' noTopPadding>
+    <Dialog
+      onClose={onClose}
+      dataTestid='qr-dialog'
+      noTopPadding
+      className={qrDialogClassName}
+    >
       <div className='qr-code-switch'>
         <button
           type='button'
@@ -86,9 +92,12 @@ export default function QrCode({
       </div>
       {showQrCode && (
         <QrCodeShowQrInner
-          description={tx('qrshow_join_contact_hint', [selfName])}
+          description={
+            displaynameFetch?.loading
+              ? ''
+              : tx('qrshow_join_contact_hint', [selfName])
+          }
           qrCode={qrCode}
-          qrCodeSVG={qrCodeSVG}
           onClose={onClose}
         />
       )}
@@ -101,14 +110,12 @@ export default function QrCode({
 
 export function QrCodeShowQrInner({
   qrCode,
-  qrCodeSVG,
   description,
   onClose,
 }: {
   qrCode: string
-  qrCodeSVG?: string
   description: string
-  onClose?: todo
+  onClose: () => void
 }) {
   const tx = useTranslationFunction()
   const { openDialog } = useDialog()
@@ -126,6 +133,11 @@ export function QrCodeShowQrInner({
       // no cancelCb; skip closing the window, maybe the user wants to use the QR code after all
     })
   }
+
+  const qrCodeSvgFetch = useRpcFetch(BackendRemote.rpc.createQrSvg, [qrCode])
+  const qrCodeSVG = qrCodeSvgFetch.result?.ok
+    ? qrCodeSvgFetch.result.value
+    : null
 
   const [svgUrl, setSvgUrl] = useState<string | undefined>(undefined)
   const svgUrlRef = useRef(svgUrl)
@@ -178,10 +190,10 @@ export function QrCodeShowQrInner({
             img.onload = resolve
           })
           const canvas = document.createElement('canvas')
-          canvas.height = 630
-          canvas.width = 515
+          canvas.height = 512
+          canvas.width = 512
           const context = canvas.getContext('2d')
-          context?.drawImage(img, 0, 0)
+          context?.drawImage(img, 0, 0, canvas.width, canvas.height)
           canvas.toBlob(function (blob) {
             if (blob) {
               const item = new ClipboardItem({ 'image/png': blob })
@@ -195,39 +207,40 @@ export function QrCodeShowQrInner({
 
   return (
     <>
-      <DialogBody className='show-qr-dialog-body'>
-        <DialogContent className='show-qr-dialog-content' allowTopPadding>
-          {svgUrl && (
+      <DialogBody className={styles.showQrBody}>
+        <DialogContent className={styles.showQrContent} allowTopPadding>
+          <p className={styles.description}>{description}</p>
+          {svgUrl ? (
             <img
-              style={{
-                width: '100%',
-                height: '100%',
-                userSelect: 'none',
-                marginBottom: '20px',
-                marginTop: '20px',
-              }}
-              className='show-qr-dialog-qr-image'
+              className={styles.qrImage}
               src={svgUrl}
-              alt={tx('qr_code') + '\n' + description}
+              alt={tx('qr_code')}
               onContextMenu={imageContextMenu}
               aria-haspopup='menu'
               tabIndex={0}
               data-testid='qr-code-image'
             />
+          ) : (
+            <div className={styles.qrImage} />
           )}
+          <p className={styles.cantScan}>
+            {tx('qrshow_cant_scan_code')}{' '}
+            <button
+              type='button'
+              className={styles.copyLinkButton}
+              onClick={onCopy}
+              data-testid='copy-qr-code'
+            >
+              {tx('menu_copy_link_to_clipboard')}
+            </button>
+          </p>
         </DialogContent>
       </DialogBody>
       <DialogFooter>
-        <FooterActions align={!onClose ? 'center' : 'spaceBetween'}>
-          <FooterActionButton data-testid='copy-qr-code' onClick={onCopy}>
-            <div className='copy-link-icon'></div>
-            {tx('menu_copy_link_to_clipboard')}
+        <FooterActions>
+          <FooterActionButton onClick={onClose} data-testid='close'>
+            {tx('close')}
           </FooterActionButton>
-          {onClose && (
-            <FooterActionButton onClick={onClose} data-testid='close'>
-              {tx('close')}
-            </FooterActionButton>
-          )}
         </FooterActions>
       </DialogFooter>
     </>
@@ -301,7 +314,7 @@ export function QrCodeScanQrInner({
             {tx('global_menu_edit_paste_desktop')}
           </FooterActionButton>
           <FooterActionButton onClick={onClose} data-testid='close'>
-            {tx('cancel')}
+            {tx('close')}
           </FooterActionButton>
         </FooterActions>
       </DialogFooter>
