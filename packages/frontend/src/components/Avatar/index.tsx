@@ -157,30 +157,3 @@ export function ClickForFullscreenAvatarWrapper(
     <div>{children}</div>
   )
 }
-
-type ChatSubset = Pick<T.BasicChat, 'isEncrypted'>
-type ContactSubset = Pick<T.Contact, 'isKeyContact'>
-
-/**
- * Note that this function does not apply to all possible avatars.
- * It's only handy in places where we usually want to make it possible
- * to enlarge the avatar, except some somewhat special cases.
- */
-export function shouldDisableClickForFullscreen<
-  T extends ChatSubset | ContactSubset,
->(chatOrContact: T): boolean {
-  const isContact = 'isKeyContact' in chatOrContact
-  if (isContact) {
-    const _assert: ContactSubset = chatOrContact
-  } else {
-    const _assert: ChatSubset = chatOrContact
-  }
-
-  // It's just an "envelope" icon, there is no need to view it in full screen.
-  // See https://github.com/deltachat/deltachat-desktop/issues/5365.
-  const isAvatarADummyImage = isContact
-    ? !chatOrContact.isKeyContact
-    : !chatOrContact.isEncrypted
-
-  return isAvatarADummyImage
-}

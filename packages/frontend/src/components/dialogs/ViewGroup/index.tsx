@@ -16,7 +16,6 @@ import {
 } from '../../helpers/PseudoListItem'
 import ViewProfile from '../ViewProfile'
 import { avatarInitial } from '@deltachat-desktop/shared/avatarInitial'
-import { shouldDisableClickForFullscreen as shouldDisableFullscreenAvatar } from '../../Avatar'
 import { DeltaInput, DeltaTextarea } from '../../Login-Styles'
 import { BackendRemote, onDCEvent } from '../../../backend-com'
 import { selectedAccountId } from '../../../ScreenController'
@@ -529,7 +528,7 @@ function ViewGroupInner(
             avatarPath={group.profileImage ? group.profileImage : undefined}
             color={initialGroupState.color}
             displayName={group.name}
-            disableFullscreen={shouldDisableFullscreenAvatar(initialGroupState)}
+            disableFullscreen={false}
             onEdit={allowEdit ? onClickEdit : undefined}
             subtitle={
               <div className='group-profile-subtitle'>

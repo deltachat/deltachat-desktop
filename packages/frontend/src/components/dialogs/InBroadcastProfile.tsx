@@ -7,7 +7,6 @@ import useTranslationFunction from '../../hooks/useTranslationFunction'
 import { type T } from '@deltachat/jsonrpc-client'
 import { DialogProps } from '../../contexts/DialogContext'
 import ProfileInfoHeader from '../ProfileInfoHeader'
-import { shouldDisableClickForFullscreen } from '../Avatar'
 import { BackendRemote } from '../../backend-com'
 import { useRpcFetch } from '../../hooks/useFetch'
 import { ContextMenuItem } from '../ContextMenu'
@@ -24,10 +23,7 @@ import useChatDialog from '../../hooks/chat/useChatDialog'
 export default function InBroadcastProfile(
   props: {
     accountId: number
-    chat: Pick<
-      T.FullChat,
-      'id' | 'name' | 'profileImage' | 'color' | 'isEncrypted'
-    > & {
+    chat: Pick<T.FullChat, 'id' | 'name' | 'profileImage' | 'color'> & {
       chatType: 'InBroadcast'
     }
   } & DialogProps
@@ -64,7 +60,7 @@ export default function InBroadcastProfile(
             avatarPath={chat.profileImage ? chat.profileImage : undefined}
             color={chat.color}
             displayName={chat.name}
-            disableFullscreen={shouldDisableClickForFullscreen(chat)}
+            disableFullscreen={false}
             description={groupDescription ?? undefined}
           />
           <div style={{ margin: '1rem 0' }}></div>

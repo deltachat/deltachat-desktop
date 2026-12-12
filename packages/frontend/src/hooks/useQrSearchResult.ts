@@ -60,9 +60,7 @@ export default function useQrSearchResult(
   const qr = qrFetch?.result?.ok ? qrFetch.result.value : null
 
   const contactId =
-    qr != null && (qr.kind === 'askVerifyContact' || qr.kind === 'fprOk')
-      ? qr.contact_id
-      : null
+    qr != null && qr.kind === 'askVerifyContact' ? qr.contact_id : null
   const contactFetch = useRpcFetch(
     BackendRemote.rpc.getContact,
     contactId != null ? [accountId, contactId] : null
