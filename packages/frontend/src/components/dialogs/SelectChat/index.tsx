@@ -12,6 +12,7 @@ import { useThemeCssVar } from '../../../ThemeManager'
 import { useRpcFetch } from '../../../hooks/useFetch'
 import Dialog, { DialogBody, DialogHeader } from '../../Dialog'
 import useDialog from '../../../hooks/dialog/useDialog'
+import useAlertDialog from '../../../hooks/dialog/useAlertDialog'
 import useTranslationFunction from '../../../hooks/useTranslationFunction'
 import { Avatar } from '../../Avatar'
 import SelectAccountDialog from '../SelectAccountDialog'
@@ -42,6 +43,7 @@ export default function SelectChat(props: Props) {
   const currentAccountId = selectedAccountId()
   const [targetAccountId, setTargetAccountId] = useState(currentAccountId)
   const { openDialog } = useDialog()
+  const openAlertDialog = useAlertDialog()
 
   const accountId = props.enableAccountSwitch
     ? targetAccountId
@@ -107,9 +109,15 @@ export default function SelectChat(props: Props) {
           key={accountId}
           accountId={accountId}
           listFlags={props.listFlags}
-          onChatClick={chatId =>
+          onChatClick={async chatId => {
+            // The chatlist may contain chats that can't be written to,
+            // e.g. 1:1 chats with contacts without a key
+            if (!(await BackendRemote.rpc.canSend(accountId, chatId))) {
+              await openAlertDialog({ message: tx('cannot_send_to_chat') })
+              return
+            }
             props.onChatClick({ targetAccountId: accountId, chatId })
-          }
+          }}
           accountSwitch={accountSwitch}
         />
       </DialogBody>
