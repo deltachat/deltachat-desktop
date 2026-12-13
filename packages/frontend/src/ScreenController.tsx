@@ -199,7 +199,9 @@ export default class ScreenController extends Component {
       this.lastAccountBeforeAddingNewAccount = this.selectedAccountId
     }
     const accountId = await BackendRemote.rpc.addAccount()
-    updateDeviceChat(accountId, true) // skip changelog
+    // Must finish before `updateDeviceChats` runs on startup,
+    // otherwise the new profile gets the changelog
+    await updateDeviceChat(accountId, true)
     await this.selectAccount(accountId)
     return accountId
   }
