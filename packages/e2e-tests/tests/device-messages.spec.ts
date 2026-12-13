@@ -21,11 +21,13 @@ let pageA: Page
 let pageB: Page
 
 test.beforeEach(async ({ browser, browserName }) => {
-  instances = await Promise.all([
+  const [instanceA, instanceB] = await Promise.all([
     openInstancePage(browser, 0),
     openInstancePage(browser, 1),
   ])
-  ;[{ page: pageA }, { page: pageB }] = instances
+  instances = [instanceA, instanceB]
+  pageA = instanceA.page
+  pageB = instanceB.page
   if (browserName.toLowerCase().includes('chrom')) {
     for (const { context } of instances) {
       await context.grantPermissions(['clipboard-read', 'clipboard-write'])
@@ -77,7 +79,7 @@ async function importBackupAndWait(page: Page) {
 }
 
 test('no changelog for a profile created on this device', async () => {
-  await createNewProfile(pageA, 'Alice', true)
+  await createNewProfile(pageA, 'Alice', true, true)
   await expectNoChangelogAfterRestart(pageA)
 })
 
