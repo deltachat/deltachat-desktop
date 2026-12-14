@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react'
 import { getLogger } from '@deltachat-desktop/shared/logger'
 import { BackendRemote } from '../../../backend-com'
 import { selectedAccountId } from '../../../ScreenController'
+import { updateDeviceChat } from '../../../deviceMessages'
 import { DeltaProgressBar } from '../../Login-Styles'
 import {
   DialogBody,
@@ -56,6 +57,11 @@ export function ReceiveBackupProgressDialog({
         setError(unknownErrorToString(err))
         return
       }
+      // Importing resets the device messages, so the profile would
+      // get the current changelog on the next app start.
+      await updateDeviceChat(accountId, true).catch(err =>
+        log.error('failed to skip changelog device message', err)
+      )
       onClose()
       window.__selectAccount(accountId)
     })()

@@ -13,6 +13,7 @@ import {
 } from '../../Dialog'
 import { getLogger } from '@deltachat-desktop/shared/logger'
 import { selectedAccountId } from '../../../ScreenController'
+import { updateDeviceChat } from '../../../deviceMessages'
 
 import type { DcEventType } from '@deltachat/jsonrpc-client'
 import type { DialogProps } from '../../../contexts/DialogContext'
@@ -50,6 +51,11 @@ export default function ImportBackupProgressDialog({
         setError(unknownErrorToString(err))
         return
       }
+      // Importing resets the device messages, so the profile would
+      // get the current changelog on the next app start.
+      await updateDeviceChat(accountId, true).catch(err =>
+        log.error('failed to skip changelog device message', err)
+      )
       onClose()
       window.__selectAccount(accountId)
     })()
