@@ -580,6 +580,30 @@ test('Escape closes the chat when chat header is focused', async () => {
     page.getByLabel('Chats').getByRole('tab', { selected: true })
   ).toHaveCount(0)
 })
+test('Escape closes the chat after clicking empty space in chat header', async () => {
+  const userB = existingProfiles[1]!
+  await selectChat(page, userB.name)
+  const appsButtonBox = await page
+    .getByRole('button', { name: 'Apps & Media' })
+    .boundingBox()
+  expect(appsButtonBox).not.toBeNull()
+  // Empty navbar space to the left of the nav buttons.
+  await page.mouse.click(
+    appsButtonBox!.x - 20,
+    appsButtonBox!.y + appsButtonBox!.height / 2
+  )
+  await expect(
+    page.locator('textarea.create-or-edit-message-input')
+  ).not.toBeFocused()
+
+  await page.keyboard.press('Escape')
+  await expect(
+    page.locator('textarea.create-or-edit-message-input')
+  ).not.toBeVisible()
+  await expect(
+    page.getByLabel('Chats').getByRole('tab', { selected: true })
+  ).toHaveCount(0)
+})
 
 test('correct handling of changed profile displaynames', async () => {
   const userA = existingProfiles[0]

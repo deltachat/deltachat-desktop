@@ -52,10 +52,10 @@ export function ChatView(
       role='region'
       aria-labelledby='chat-section-heading'
       className={styles.chatAndNavbar}
-      // TODO fix: if the user clicked on empty space inside of the chat view
-      // and then pressed Escape, that will not invoke this listener,
-      // because the target element would be `document.body`.
-      // Maybe tracking the last clicking element would work?
+      // Clicking on non-focusable space inside of the chat view
+      // (e.g. the navbar) would otherwise move focus to `document.body`,
+      // so `onKeyDown` would not receive the Escape key press.
+      tabIndex={-1}
       onKeyDown={e => {
         if (e.code !== 'Escape') {
           return
