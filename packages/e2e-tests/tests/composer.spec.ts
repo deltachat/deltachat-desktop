@@ -228,7 +228,7 @@ test.describe('draft', () => {
     await page.getByRole('menuitem', { name: 'Reply' }).click()
   }
   async function testDraftHasQuote(quoteText: string) {
-    await expect(composerReply).toContainText('Me', { ignoreCase: false })
+    await expect(composerReply).toContainText('You', { ignoreCase: false })
     await expect(composerReply).toContainText(quoteText)
   }
 
@@ -241,11 +241,11 @@ test.describe('draft', () => {
     await page.getByRole('menuitem', { name: 'Contact' }).click()
     const dialog = page.getByRole('dialog')
     // Filter by current accounts display name so only the
-    // self-contact ("Me") remains.
+    // self-contact ("You") remains.
     await dialog.locator('input').fill('Alice')
     const selfContactItem = dialog
       .getByRole('listitem')
-      .filter({ hasText: 'Me' })
+      .filter({ hasText: 'You' })
     await expect(selfContactItem).toBeVisible()
     await selfContactItem.getByRole('button').click()
   }
@@ -638,7 +638,7 @@ test.describe('Ctrl + Up shortcut', () => {
     await textarea.press('ControlOrMeta+ArrowDown')
   }
   async function expectQuote(i: number) {
-    await expect(composerSection).toContainText('Me', { timeout: 500 })
+    await expect(composerSection).toContainText('You', { timeout: 500 })
     await expect(composerSection).toContainText(getMessageText(i), {
       timeout: 500,
     })
@@ -646,7 +646,7 @@ test.describe('Ctrl + Up shortcut', () => {
   async function expectNoQuote() {
     await expect(composerSection).toHaveText('', { timeout: 500 })
 
-    await expect(composerSection).not.toContainText('Me', { timeout: 500 })
+    await expect(composerSection).not.toContainText('You', { timeout: 500 })
   }
 
   test('quotes last message', async () => {

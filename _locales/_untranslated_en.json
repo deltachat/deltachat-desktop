@@ -103,14 +103,5 @@
   },
   "reset_changes_question": {
     "message": "Reset all changes?"
-  },
-  "last_updated": {
-    "message": "Last Updated"
-  },
-  "set_for_everyone": {
-    "message": "Set for Everyone"
-  },
-  "qrshow_cant_scan_code": {
-    "message": "Can't scan the code?"
   }
 }

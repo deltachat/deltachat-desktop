@@ -23,6 +23,7 @@ import useKeyBindingAction from '../../hooks/useKeyBindingAction'
 import { useHasChanged2 } from '../../hooks/useHasChanged'
 import { useReactionsBar } from '../ReactionsBar'
 import EmptyChatMessage from './EmptyChatMessage'
+import { ChatCard, shouldShowChatCard } from './ChatCard'
 
 const log = getLogger('renderer/components/message/MessageList')
 
@@ -683,6 +684,7 @@ export default function MessageList({
         onScroll={onScroll}
         onScrollEnd={onScrollEnd}
         onWheel={isReactionsBarShown ? hideReactionsBar : undefined}
+        accountId={accountId}
         oldestFetchedMessageIndex={oldestFetchedMessageListItemIndex}
         messageListItems={messageListItems}
         activeView={activeView}
@@ -724,6 +726,7 @@ export const MessageListInner = React.memo(
     onScroll: (event: React.UIEvent<HTMLDivElement>) => void
     onScrollEnd: (event: Event) => void
     onWheel?: React.WheelEventHandler<HTMLDivElement>
+    accountId: number
     oldestFetchedMessageIndex: number
     messageListItems: T.MessageListItem[]
     activeView: T.MessageListItem[]
@@ -740,6 +743,8 @@ export const MessageListInner = React.memo(
       onScroll,
       onScrollEnd,
       onWheel,
+      accountId,
+      oldestFetchedMessageIndex,
       messageListItems,
       messageCache,
       activeView,
@@ -882,6 +887,9 @@ export const MessageListInner = React.memo(
       )
     }
 
+    const isStartOfChatLoaded =
+      messageListItems.length === 0 || oldestFetchedMessageIndex === 0
+
     return (
       <div
         id='message-list'
@@ -912,6 +920,13 @@ export const MessageListInner = React.memo(
           focusAndMultiselectContextValue.resetSelection()
         }}
       >
+        {isStartOfChatLoaded && shouldShowChatCard(chat) && (
+          <ChatCard
+            accountId={accountId}
+            chat={chat}
+            messageListRef={messageListRef}
+          />
+        )}
         <ol aria-label={tx('messages')}>
           <RovingTabindexProvider wrapperElementRef={messageListRef}>
             {messageListItems.length === 0 && <EmptyChatMessage chat={chat} />}

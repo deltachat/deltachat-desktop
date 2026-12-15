@@ -18,6 +18,7 @@
     <string name="custom">Egendefinert</string>
     <string name="none">Ingen</string>
     <string name="automatic">Automatisk</string>
+    <!-- Adjective, used as an option e.g. for "Certificate Checks" -->
     <string name="strict">Streng</string>
     <string name="open">Åpne</string>
     <string name="download">Last ned</string>
@@ -34,6 +35,7 @@
     <string name="emoji">Emoji</string>
     <string name="attachment">Vedlegg</string>
     <string name="back">Forrige</string>
+    <!-- Verb, short for e.g. "Close a Window/View/Toolbar" similar to the "X" close button -->
     <string name="close">Lukk</string>
     <string name="close_window">Lukk vindu</string>
     <string name="forward">Videresend</string>
@@ -134,18 +136,22 @@
         <item quantity="one">%d time</item>
         <item quantity="other">%d timer</item>
     </plurals>
+    <!-- Title of a search result. The placeholder will be replaced by the number of chats found. -->
     <plurals name="n_chats">
         <item quantity="one">%d chat</item>
         <item quantity="other">%d chatter</item>
     </plurals>
+    <!-- Title of a search result. The placeholder will be replaced by the number of contacts found. -->
     <plurals name="n_contacts">
         <item quantity="one">%d kontakt</item>
         <item quantity="other">%d kontakter</item>
     </plurals>
+    <!-- Title of a search result. The placeholder will be replaced by the number of messages found. -->
     <plurals name="n_messages">
         <item quantity="one">%d melding</item>
         <item quantity="other">%d meldinger</item>
     </plurals>
+    <!-- Title of reaction summary view. The placeholder will be replaced by the number of reactions. -->
     <plurals name="n_reactions">
         <item quantity="one">%d reaksjon</item>
         <item quantity="other">%d reaksjoner</item>
@@ -186,6 +192,7 @@
     <string name="forwarded_by">Videresendt av %1$s</string>
     <string name="video">Video</string>
     <string name="documents">Dokumenter</string>
+    <!-- Noun, used e.g. for headlines in profiles  -->
     <string name="contact">Kontakt</string>
     <string name="bot">Bot</string>
     <string name="camera">Kamera</string>
@@ -283,9 +290,10 @@
     <string name="menu_message_details">Meldingsdetaljer</string>
     <string name="menu_copy_to_clipboard">Kopier til utklippstavle</string>
     <string name="share_invite_link">Del invitasjonslenke</string>
+    <!-- deprecated -->
     <string name="share_invite_link_explain">Alle som har denne lenken kan se profilen din og starte en chat med deg. Den bør bare deles med folk du stoler på.</string>
     <string name="invite_friends">Inviter venner</string>
-    <!-- %1$s is replaced by the user's invitation link ("https://i.delta.chat/...") -->
+    <!-- %1$s is replaced by the user's invite link ("https://i.delta.chat/...") -->
     <string name="invite_friends_text">Ta kontakt på Delta Chat:\n%1$s</string>
     <string name="menu_copy_selection_to_clipboard">Kopier utvalg</string>
     <string name="menu_copy_link_to_clipboard">Kopier lenge</string>
@@ -463,6 +471,7 @@
     <string name="chat_no_chats_yet_title">Tøm innboksen.\nTrykk \"+\" for å starte en ny chat.</string>
     <string name="chat_all_archived">Alle chatter er arkivert\nTrykk \"+\" for å starte en ny chat.</string>
     <string name="chat_share_with_title">Del med</string>
+    <!-- Noun, shown as a placeholder for the message input bar (so if the user has not typed a message yet) -->
     <string name="chat_input_placeholder">Melding</string>
     <string name="chat_archived_label">Arkivert</string>
     <string name="chat_request_label">Forespørsel</string>
@@ -513,10 +522,12 @@
     <string name="please_enter_chat_name">Skriv inn et navn.</string>
     <string name="group_add_members">Legg til medlem</string>
     <string name="group_self_not_in_group">Du må være medlem av gruppen for å utføre denne handlingen.</string>
+    <!-- deprecated -->
     <string name="profile_encryption">Kryptering</string>
     <string name="profile_shared_chats">Delte chatter</string>
     <!-- Separator between the list of actual members and past members -->
     <string name="past_members">Tidligere medlemmer</string>
+    <!-- deprecated, use string "contact" -->
     <string name="tab_contact">Kontakt</string>
     <string name="tab_group">Gruppe</string>
     <string name="tab_gallery">Galleri</string>
@@ -565,8 +576,6 @@
     <string name="pref_enter_sends">Send med \"Enter\"</string>
     <string name="pref_vibrate">Vibrer</string>
     <string name="pref_screen_security">Skjermsikkerhet</string>
-    <!-- Translators: Must indicate that there is no guarantee as the system may not honor our request. -->
-    <string name="pref_screen_security_explain">Blokker skjermbilder i sist brukte-liste og i programmet</string>
     <string name="pref_notifications">Merknader</string>
     <string name="pref_notifications_show">Vis</string>
     <string name="pref_notifications_priority">Prioritet</string>
