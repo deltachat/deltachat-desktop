@@ -610,11 +610,22 @@ test.describe('chat card', () => {
 
     await selectChat(page, userB.name)
     await expect(getCard(userB.name)).toContainText('No chats in common')
+    await getCard(userB.name).getByRole('button', { name: userB.name }).click()
+    await expect(
+      page.getByRole('dialog').getByRole('heading', { name: 'Contact' })
+    ).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
 
     await selectChat(page, editedGroupName)
     const card = getCard(editedGroupName)
     await expect(card).toContainText('Group · 2 members')
     await expect(card).toContainText('All members can add and remove others.')
+
+    await card.getByRole('button', { name: editedGroupName }).click()
+    await expect(page.getByTestId('view-group-dialog')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
 
     await card
       .getByRole('button', { name: 'Invite via Link or QR code' })

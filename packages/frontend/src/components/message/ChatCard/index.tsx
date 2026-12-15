@@ -9,6 +9,7 @@ import { getContactStatusLine } from '../../../utils/contactFreshness'
 import { Avatar } from '../../Avatar'
 import Button from '../../Button'
 import { useGroupActions } from '../../dialogs/ViewGroup'
+import useOpenChatProfileDialog from '../../../hooks/dialog/useOpenChatProfileDialog'
 import { parseAndRenderMessage } from '../MessageParser'
 
 import styles from './styles.module.css'
@@ -32,6 +33,36 @@ export function shouldShowChatCard(
   )
 }
 
+/** Avatar, name and subtitle, which open the chat's profile. */
+function ProfileButton({
+  accountId,
+  chat,
+  subtitle,
+}: Props & { subtitle: string | null }) {
+  const openChatProfileDialog = useOpenChatProfileDialog()
+  return (
+    <button
+      type='button'
+      className={styles.chatCardProfileButton}
+      onClick={() => openChatProfileDialog(accountId, chat)}
+    >
+      <Avatar
+        displayName={chat.name}
+        avatarPath={chat.profileImage}
+        color={chat.color}
+        freshness={chat.freshness}
+        className={styles.chatCardAvatar}
+        // The name is displayed right below.
+        aria-hidden={true}
+      />
+      <span id='chat-card-name' className={styles.chatCardName}>
+        {chat.name}
+      </span>
+      {subtitle && <span className={styles.chatCardSummary}>{subtitle}</span>}
+    </button>
+  )
+}
+
 /** Introduces the chat, shown above its very first message. */
 export function ChatCard({
   accountId,
@@ -47,18 +78,6 @@ export function ChatCard({
       className={styles.chatCard}
       aria-labelledby='chat-card-name'
     >
-      <Avatar
-        displayName={chat.name}
-        avatarPath={chat.profileImage}
-        color={chat.color}
-        freshness={chat.freshness}
-        className={styles.chatCardAvatar}
-        // The name is displayed right below.
-        aria-hidden={true}
-      />
-      <p id='chat-card-name' className={styles.chatCardName}>
-        {chat.name}
-      </p>
       {chat.chatType === 'Single' ? (
         <ContactDetails accountId={accountId} chat={chat} />
       ) : (
@@ -106,7 +125,7 @@ function ContactDetails({ accountId, chat }: Props) {
 
   return (
     <>
-      {statusLine && <p className={styles.chatCardSummary}>{statusLine}</p>}
+      <ProfileButton accountId={accountId} chat={chat} subtitle={statusLine} />
       {sharedChats && (
         <p className={styles.chatCardSummary}>
           {sharedChatsText(sharedChats, tx)}
@@ -215,7 +234,11 @@ function GroupDetails({ accountId, chat }: Props) {
 
   return (
     <>
-      <p className={styles.chatCardSummary}>{groupSummary(chat, tx)}</p>
+      <ProfileButton
+        accountId={accountId}
+        chat={chat}
+        subtitle={groupSummary(chat, tx)}
+      />
       {description?.trim() ? (
         <Description text={description} />
       ) : (

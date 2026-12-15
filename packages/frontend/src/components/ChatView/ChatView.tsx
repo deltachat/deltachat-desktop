@@ -7,14 +7,12 @@ import NoChatSelected from '../NoChatSelected'
 import useChat from '../../hooks/chat/useChat'
 import { RecoverableCrashScreen } from '../screens/RecoverableCrashScreen'
 import { Avatar } from '../Avatar'
-import MailingListProfile from '../dialogs/MailingListProfile'
 import { useDesktopSettingsStore } from '../../stores/settings'
 import { BackendRemote } from '../../backend-com'
 import Button from '../Button'
 import Icon, { IconButton } from '../Icon'
 import useDialog from '../../hooks/dialog/useDialog'
-import useOpenViewGroupDialog from '../../hooks/dialog/useOpenViewGroupDialog'
-import useOpenViewProfileDialog from '../../hooks/dialog/useOpenViewProfileDialog'
+import useOpenChatProfileDialog from '../../hooks/dialog/useOpenChatProfileDialog'
 import useTranslationFunction from '../../hooks/useTranslationFunction'
 import { selectedAccountId } from '../../ScreenController'
 import { openMapWebxdc } from '../../system-integration/webxdc'
@@ -228,9 +226,7 @@ function chatSubtitle(chat: T.FullChat, firstContact: T.Contact | null) {
 
 function ChatHeading({ chat, hidden }: { chat: T.FullChat; hidden: boolean }) {
   const tx = useTranslationFunction()
-  const { openDialog } = useDialog()
-  const openViewGroupDialog = useOpenViewGroupDialog()
-  const openViewProfileDialog = useOpenViewProfileDialog()
+  const openChatProfileDialog = useOpenChatProfileDialog()
   const accountId = selectedAccountId()
 
   const firstContactId: number | undefined = chat.contactIds[0]
@@ -239,26 +235,7 @@ function ChatHeading({ chat, hidden }: { chat: T.FullChat; hidden: boolean }) {
     firstContactId ? [accountId, firstContactId] : null
   )
 
-  const onTitleClick = () => {
-    if (!chat) {
-      return
-    }
-
-    if (chat.chatType === 'InBroadcast' || chat.chatType === 'Mailinglist') {
-      openDialog(MailingListProfile, {
-        chat: chat as T.FullChat & { chatType: 'InBroadcast' | 'Mailinglist' },
-        accountId,
-      })
-    } else if (chat.chatType === 'Group' || chat.chatType === 'OutBroadcast') {
-      openViewGroupDialog(
-        chat as T.FullChat & { chatType: 'Group' | 'OutBroadcast' }
-      )
-    } else {
-      if (chat.contactIds && chat.contactIds[0]) {
-        openViewProfileDialog(accountId, chat.contactIds[0])
-      }
-    }
-  }
+  const onTitleClick = () => openChatProfileDialog(accountId, chat)
 
   let buttonLabel: string
   switch (chat.chatType) {

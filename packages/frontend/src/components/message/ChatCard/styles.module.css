@@ -21,6 +21,21 @@
   }
 }
 
+.chatCardProfileButton {
+  align-items: center;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  font: inherit;
+  gap: 8px;
+  max-width: 100%;
+  padding: 0;
+}
+
 .chatCardAvatar {
   --local-avatar-font-size: 48px;
   --local-avatar-size: 80px;

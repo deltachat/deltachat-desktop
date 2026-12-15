@@ -274,13 +274,18 @@ test('chat card of owner and subscriber', async () => {
   const inviteButton = card.getByRole('button', {
     name: 'Invite via Link or QR code',
   })
+  const profileButton = card.getByRole('button', { name: channelName })
 
   await switchToProfile(page, existingProfiles[0].id)
   await selectChat(page, channelName)
   await expect(card).toContainText(/Channel · \d+ subscriber/)
   await expect(card).toContainText('This is a test channel description')
   await expect(card).toContainText('Add members by sending them an invite.')
-  await expect(card.getByRole('button')).toHaveCount(1)
+  await expect(card.getByRole('button')).toHaveCount(2)
+  await profileButton.click()
+  await expect(page.getByTestId('view-group-dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
   await inviteButton.click()
   await expect(page.getByTestId('group-invite-qr')).toBeVisible()
   await page.keyboard.press('Escape')
@@ -290,7 +295,11 @@ test('chat card of owner and subscriber', async () => {
   await selectChat(page, channelName)
   await expect(card).toContainText('This is a test channel description')
   await expect(card).not.toContainText('subscriber')
-  await expect(card.getByRole('button')).toHaveCount(0)
+  await expect(card.getByRole('button')).toHaveCount(1)
+  await profileButton.click()
+  await expect(page.getByTestId('mailing-list-profile-menu')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
 })
 
 /** Opens the reactions dialog of `message` */
