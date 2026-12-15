@@ -194,11 +194,11 @@ export default class ComposerMessageInput extends React.Component<ComposerMessag
                 : window.static_translate('write_message_desktop')
             }
             disabled={this.props.loadingDraft}
-            dir={
-              writingDirection === 'rtl'
-                ? 'rtl'
-                : 'auto' /* auto is based on content but defaults to ltr */
-            }
+            // With `dir='auto'` the direction of each paragraph is detected
+            // from its content (browsers apply `unicode-bidi: plaintext`
+            // to textarea[dir=auto]). While empty, follow the UI direction
+            // so that the placeholder and the caret are on the start side.
+            dir={this.props.text === '' ? writingDirection : 'auto'}
             spellCheck={true}
             aria-keyshortcuts='Control+M'
           />
