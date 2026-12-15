@@ -53,10 +53,40 @@ jobs:
         run: |
           node ./bin/github-actions/devbuild.js
       # Building JS
-      - name: pnpm install, build
+      - name: pnpm install
         run: |
           npm i -g pnpm
           pnpm install --frozen-lockfile
+      # TEMP, do not merge: test the win64 build of https://github.com/chatmail/core/pull/9008
+      - name: Replace win64 rpc-server with build from core PR
+        if: runner.os == 'Windows'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CORE_BRANCH: link2xt/fix-windows-build
+        run: |
+          shopt -s nullglob
+          run_id=$(gh run list -R chatmail/core --workflow deltachat-rpc-server.yml \
+            --branch "$CORE_BRANCH" --event workflow_dispatch --status success \
+            --limit 1 --json databaseId --jq '.[0].databaseId')
+          if [ -z "$run_id" ]; then
+            echo "::error::no successful deltachat-rpc-server.yml run on $CORE_BRANCH"
+            exit 1
+          fi
+          echo "using https://github.com/chatmail/core/actions/runs/$run_id"
+          gh run download "$run_id" -R chatmail/core -n deltachat-rpc-server-win64 -D core-pr-bin
+          ./core-pr-bin/deltachat-rpc-server.exe --version
+          pkgs=(node_modules/.pnpm/@deltachat+stdio-rpc-server-win32-x64@*/node_modules/@deltachat/stdio-rpc-server-win32-x64)
+          if [ ${#pkgs[@]} -eq 0 ]; then
+            echo "::error::@deltachat/stdio-rpc-server-win32-x64 not found in node_modules"
+            exit 1
+          fi
+          for d in "${pkgs[@]}"; do
+            cp core-pr-bin/deltachat-rpc-server.exe "$d/deltachat-rpc-server.exe"
+            echo "replaced $d/deltachat-rpc-server.exe"
+          done
+      - name: build
+        run: |
           cd packages/target-electron
           pnpm build
           pnpm run pack:generate_config
