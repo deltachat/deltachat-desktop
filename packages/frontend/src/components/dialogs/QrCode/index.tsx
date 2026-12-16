@@ -134,7 +134,11 @@ export function QrCodeShowQrInner({
     })
   }
 
-  const qrCodeSvgFetch = useRpcFetch(BackendRemote.rpc.createQrSvg, [qrCode])
+  const accountId = selectedAccountId()
+  const qrCodeSvgFetch = useRpcFetch(BackendRemote.rpc.createQrSvg, [
+    accountId,
+    qrCode,
+  ])
   const qrCodeSVG = qrCodeSvgFetch.result?.ok
     ? qrCodeSvgFetch.result.value
     : null
@@ -165,7 +169,6 @@ export function QrCodeShowQrInner({
   }, [qrCodeSVG])
 
   const processQr = useProcessQr()
-  const accountId = selectedAccountId()
 
   const imageContextMenu = useContextMenu([
     {
