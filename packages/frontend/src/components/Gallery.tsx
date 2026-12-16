@@ -51,10 +51,6 @@ const MediaTabs: Readonly<{
     element: GalleryElement
   }
 }> = {
-  webxdc_apps: {
-    values: ['Webxdc'],
-    element: WebxdcAttachment,
-  },
   gallery: {
     values: ['Gif', 'Image', 'Video'],
     element: props =>
@@ -70,6 +66,10 @@ const MediaTabs: Readonly<{
   files: {
     values: ['File'],
     element: FileAttachmentRow,
+  },
+  webxdc_apps: {
+    values: ['Webxdc'],
+    element: WebxdcAttachment,
   },
 }
 
@@ -124,9 +124,9 @@ export default class Gallery extends Component<
     super(props)
 
     this.state = {
-      currentTab: 'webxdc_apps',
-      msgTypes: MediaTabs.webxdc_apps.values,
-      element: WebxdcAttachment,
+      currentTab: 'gallery',
+      msgTypes: MediaTabs.gallery.values,
+      element: MediaTabs.gallery.element,
       mediaMessageIds: [],
       mediaLoadResult: {},
       loading: true,
@@ -140,9 +140,9 @@ export default class Gallery extends Component<
 
   reset() {
     this.setState({
-      currentTab: 'webxdc_apps',
-      msgTypes: MediaTabs.webxdc_apps.values,
-      element: WebxdcAttachment,
+      currentTab: 'gallery',
+      msgTypes: MediaTabs.gallery.values,
+      element: MediaTabs.gallery.element,
       mediaMessageIds: [],
       mediaLoadResult: {},
       loading: true,
@@ -203,7 +203,7 @@ export default class Gallery extends Component<
     if (this.props.chatId !== prevProps.chatId) {
       // reset
       this.reset()
-      this.onSelect('webxdc_apps')
+      this.onSelect('gallery')
     }
   }
 
