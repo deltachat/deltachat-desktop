@@ -296,7 +296,7 @@ test('chat card of owner and subscriber', async () => {
   await expect(card).not.toContainText('subscriber')
   await expect(card.getByRole('button')).toHaveCount(1)
   await profileButton.click()
-  await expect(page.getByTestId('mailing-list-profile-menu')).toBeVisible()
+  await expect(page.getByTestId('in-broadcast-profile-menu')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toHaveCount(0)
 })
