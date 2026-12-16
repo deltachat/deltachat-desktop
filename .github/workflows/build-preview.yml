@@ -147,8 +147,26 @@ jobs:
     needs: build-preview
     # runs even if a build failed, to upload the platforms that did succeed
     if: ${{ !cancelled() && (contains(github.event.pull_request.body, '#public-preview') || contains(github.event.pull_request.title, 'prepare release')) }}
+    permissions:
+      # For `postLinksToDetails.js`.
+      statuses: write
+      # For reading the current PR state.
+      pull-requests: read
     steps:
+      # A re-run replays the original event payload, which still shows the PR as
+      # open. Query the live state instead, so a re-run after the PR was closed
+      # doesn't restore previews that delete-preview.yml already removed.
+      - name: Check that the PR is still open
+        id: pr-state
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          state=$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json state --jq .state)
+          echo "PR #$PR_NUMBER is $state"
+          echo "state=$state" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v6
+        if: steps.pr-state.outputs.state == 'OPEN'
         with:
           show-progress: false
           persist-credentials: false
@@ -157,6 +175,7 @@ jobs:
         run: |
           echo "branch=$(echo "${GITHUB_HEAD_REF}" | sed 's/[^A-Za-z0-9._-]/_/g')" >> $GITHUB_OUTPUT
       - name: Download the builds of all platforms
+        if: steps.pr-state.outputs.state == 'OPEN'
         uses: actions/download-artifact@v4
         with:
           path: preview
@@ -164,6 +183,7 @@ jobs:
           merge-multiple: true
       - name: upload folder
         id: upload
+        if: steps.pr-state.outputs.state == 'OPEN'
         env:
           SSH_KEY: ${{ secrets.KEY }}
           SSH_USER: ${{ secrets.USERNAME }}
