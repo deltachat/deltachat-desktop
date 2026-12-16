@@ -348,6 +348,18 @@ function ChatNavButtons({ chat }: { chat: T.FullChat }) {
 
   return (
     <div className='views' data-no-drag-region>
+      {/* Calls are only implemented on Electron; Tauri and Browser
+        runtimes do not implement `startOutgoingVideoCall`. */}
+      {runtime.getRuntimeInfo().target === 'electron' &&
+        chat.canSend &&
+        chat.isEncrypted &&
+        // Core only allows placing calls in chats of type "single"
+        // (but not e.g. in groups consisting of 2 members).
+        // https://github.com/chatmail/core/blob/738dc5ce197f589131479801db2fbd0fb0964599/src/calls.rs#L147
+        chat.chatType === 'Single' &&
+        chat.contactIds.some(id => id > C.DC_CONTACT_ID_LAST_SPECIAL) && (
+          <CallButton chat={chat} />
+        )}
       <IconButton
         onClick={openMediaViewDialog}
         aria-label={tx('apps_and_media')}
@@ -368,18 +380,6 @@ function ChatNavButtons({ chat }: { chat: T.FullChat }) {
           size={22}
         />
       )}
-      {/* Calls are only implemented on Electron; Tauri and Browser
-        runtimes do not implement `startOutgoingVideoCall`. */}
-      {runtime.getRuntimeInfo().target === 'electron' &&
-        chat.canSend &&
-        chat.isEncrypted &&
-        // Core only allows placing calls in chats of type "single"
-        // (but not e.g. in groups consisting of 2 members).
-        // https://github.com/chatmail/core/blob/738dc5ce197f589131479801db2fbd0fb0964599/src/calls.rs#L147
-        chat.chatType === 'Single' &&
-        chat.contactIds.some(id => id > C.DC_CONTACT_ID_LAST_SPECIAL) && (
-          <CallButton chat={chat} />
-        )}
       <IconButton
         id='three-dot-menu-button'
         className={styles.navbarButton}
