@@ -22,7 +22,6 @@ type Props = {
   content: string
   /** called after the content was copied, forwarded or sent, e.g. to close the parent dialog */
   doneCb?: () => void
-  cancelCb?: () => void
 }
 
 export default function QrCodeCopyConfirmationDialog({
@@ -30,7 +29,6 @@ export default function QrCodeCopyConfirmationDialog({
   message,
   content,
   doneCb,
-  cancelCb,
 }: DialogProps & Props) {
   const tx = useTranslationFunction()
   const { openDialog } = useDialog()
@@ -55,11 +53,6 @@ export default function QrCodeCopyConfirmationDialog({
   const onEmail = () => {
     runtime.openLink(`mailto:?body=${encodeURIComponent(content)}`)
     onDone()
-  }
-
-  const onCancel = () => {
-    cancelCb && cancelCb()
-    onClose()
   }
 
   return (
@@ -89,7 +82,7 @@ export default function QrCodeCopyConfirmationDialog({
       </DialogBody>
       <DialogFooter>
         <FooterActions>
-          <FooterActionButton onClick={onCancel}>
+          <FooterActionButton onClick={onClose}>
             {tx('close')}
           </FooterActionButton>
         </FooterActions>
