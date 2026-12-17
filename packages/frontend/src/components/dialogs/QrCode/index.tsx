@@ -122,15 +122,13 @@ export function QrCodeShowQrInner({
   const showToast = useToast()
 
   const onCopy = () => {
-    // Pop up confirmation dialog when clicked instead of copying the link directly
     openDialog(QrCodeCopyConfirmationDialog, {
-      message: tx('share_invite_link_explain'),
+      message: tx('share_invite_link_hint'),
       content: qrCode,
       copyCb: () => {
         showToast(tx('copied_to_clipboard'))
         onClose()
       },
-      // no cancelCb; skip closing the window, maybe the user wants to use the QR code after all
     })
   }
 
