@@ -115,5 +115,8 @@
   },
   "send_via_email": {
     "message": "Send via Email"
+  },
+  "share_via_other_apps": {
+    "message": "Share via Other Apps"
   }
 }

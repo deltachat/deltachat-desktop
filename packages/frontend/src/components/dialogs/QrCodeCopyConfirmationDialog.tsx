@@ -72,6 +72,11 @@ export default function QrCodeCopyConfirmationDialog({
             </Button>
             <Button onClick={onForward}>{tx('forward_via_deltachat')}</Button>
             <Button onClick={onEmail}>{tx('send_via_email')}</Button>
+            {runtime.shareText && runtime.getRuntimeInfo().isMac && (
+              <Button onClick={() => runtime.shareText?.(content)}>
+                {tx('share_via_other_apps')}
+              </Button>
+            )}
           </div>
         </DialogContent>
       </DialogBody>

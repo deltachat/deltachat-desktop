@@ -6,6 +6,7 @@ import {
   dialog,
   nativeImage,
   shell,
+  ShareMenu,
   NativeImage,
   systemPreferences,
 } from 'electron'
@@ -489,6 +490,10 @@ export function init(
         url,
       })
     }
+  })
+
+  ipc.handle('shareText', (_ev, text: string) => {
+    new ShareMenu({ texts: [text] }).popup()
   })
 
   ipc.handle('electron.shell.openPath', (_ev, path) => {
