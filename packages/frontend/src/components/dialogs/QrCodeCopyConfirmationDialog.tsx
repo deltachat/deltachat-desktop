@@ -55,7 +55,7 @@ export default function QrCodeCopyConfirmationDialog({
       <DialogFooter>
         <FooterActions>
           <FooterActionButton onClick={onCancel}>
-            {tx('cancel')}
+            {tx('close')}
           </FooterActionButton>
           <FooterActionButton
             onClick={onCopy}

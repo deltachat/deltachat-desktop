@@ -227,14 +227,15 @@ export function QrCodeShowQrInner({
             <div className={styles.qrImage} />
           )}
           <p className={styles.cantScan}>
-            {tx('qrshow_cant_scan_code')}{' '}
+            {tx('qrshow_cant_scan_code')}
+            <br />
             <button
               type='button'
               className={styles.copyLinkButton}
               onClick={onCopy}
               data-testid='copy-qr-code'
             >
-              {tx('menu_copy_link_to_clipboard')}
+              {tx('share_invite_link')}
             </button>
           </p>
         </DialogContent>
