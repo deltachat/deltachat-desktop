@@ -437,7 +437,7 @@ function buildContextMenu(
         ),
     },
     // Resend Message
-    isMessageResendable(message) && {
+    isMessageResendable(message, chat) && {
       label: tx('resend'),
       action: () => {
         BackendRemote.rpc.resendMessages(selectedAccountId(), [message.id])
@@ -587,26 +587,27 @@ async function buildMultiselectContextMenu(
             .toArray()
         ),
     },
-    selectedMessagesIter().every(
-      m =>
-        // Just assume that a message is resendable if it's missing:
-        // we'll simply get a Core error if the action really is impossible.
-        m == null || isMessageResendable(m)
-    ) && {
-      label: tx('resend'),
-      action: async () => {
-        try {
-          await BackendRemote.rpc.resendMessages(accountId, messageIds)
-        } catch (error) {
-          openDialog(AlertDialog, {
-            message: tx(
-              'error_x',
-              'could not resend messages: ' + unknownErrorToString(error)
-            ),
-          })
-        }
+    chat.canSend &&
+      selectedMessagesIter().every(
+        m =>
+          // Just assume that a message is resendable if it's missing:
+          // we'll simply get a Core error if the action really is impossible.
+          m == null || isMessageResendable(m, chat)
+      ) && {
+        label: tx('resend'),
+        action: async () => {
+          try {
+            await BackendRemote.rpc.resendMessages(accountId, messageIds)
+          } catch (error) {
+            openDialog(AlertDialog, {
+              message: tx(
+                'error_x',
+                'could not resend messages: ' + unknownErrorToString(error)
+              ),
+            })
+          }
+        },
       },
-    },
     {
       label: tx('delete'),
       action: () =>
