@@ -25,6 +25,9 @@ let page: Page
 const legacySingleChat = 'Bob Legacy'
 const legacyGroup = 'Legacy Ad-hoc Group'
 const legacyMailingList = 'Legacy Mailing List'
+// Has the same address as the address-contact of `legacySingleChat`
+const encryptedSingleChat = 'Bob Encrypted'
+const encryptedGroup = 'Encrypted Group'
 
 test.beforeAll(async ({ browser }) => {
   page = await browser.newPage()
@@ -50,6 +53,35 @@ for (const chatName of [legacySingleChat, legacyGroup, legacyMailingList]) {
     ).not.toBeVisible()
   })
 }
+
+for (const chatName of [encryptedSingleChat, encryptedGroup]) {
+  test(`encrypted chat "${chatName}" stays writable`, async () => {
+    await selectChat(page, chatName)
+    await expect(
+      page.getByRole('region', { name: 'Write a message' })
+    ).toBeVisible()
+  })
+}
+
+test('legacy and encrypted chat with the same address stay separate', async () => {
+  const messages = page.getByLabel('Messages')
+
+  await selectChat(page, legacySingleChat)
+  await expect(
+    messages.getByText('Incoming from Bob', { exact: true })
+  ).toBeVisible()
+  await expect(
+    messages.getByText('Incoming from encrypted Bob', { exact: true })
+  ).toHaveCount(0)
+
+  await selectChat(page, encryptedSingleChat)
+  await expect(
+    messages.getByText('Incoming from encrypted Bob', { exact: true })
+  ).toBeVisible()
+  await expect(
+    messages.getByText('Incoming from Bob', { exact: true })
+  ).toHaveCount(0)
+})
 
 async function expectMenuItems(
   present: string[],
@@ -111,10 +143,13 @@ const legacyMessages = [
 for (const { chatName, text } of legacyMessages) {
   test(`message "${text}" in legacy chat offers no write actions`, async () => {
     await selectChat(page, chatName)
-    const message = page.getByLabel('Messages').getByText(text)
+    const message = page.getByLabel('Messages').getByText(text, { exact: true })
 
     await message.click({ button: 'right' })
-    await expectMenuItems(['Forward'], ['Reply', 'Pin', 'React', 'Edit'])
+    await expectMenuItems(
+      ['Forward'],
+      ['Reply', 'Pin', 'React', 'Edit', 'Resend']
+    )
 
     await message.click({ button: 'right' })
     await page.getByRole('menuitem', { name: 'Delete Message' }).click()
@@ -129,6 +164,122 @@ for (const { chatName, text } of legacyMessages) {
     await expect(dialog).not.toBeVisible()
   })
 }
+
+const encryptedMessages = [
+  {
+    chatName: encryptedSingleChat,
+    text: 'Incoming from encrypted Bob',
+    present: ['Reply', 'React'],
+    absent: ['Reply Privately', 'Resend'],
+  },
+  {
+    chatName: encryptedSingleChat,
+    text: 'Outgoing to encrypted Bob',
+    present: ['Reply', 'Edit', 'Resend'],
+    absent: ['Reply Privately'],
+  },
+  {
+    chatName: encryptedGroup,
+    text: 'Incoming from Bob in the encrypted group',
+    present: ['Reply', 'Reply Privately', 'React'],
+    absent: ['Resend'],
+  },
+  {
+    chatName: encryptedGroup,
+    text: 'Outgoing to the encrypted group',
+    present: ['Reply', 'Edit', 'Resend'],
+    absent: ['Reply Privately'],
+  },
+]
+
+for (const { chatName, text, present, absent } of encryptedMessages) {
+  test(`message "${text}" in encrypted chat offers write actions`, async () => {
+    await selectChat(page, chatName)
+    await page
+      .getByLabel('Messages')
+      .getByText(text, { exact: true })
+      .click({ button: 'right' })
+    await expectMenuItems(present, absent)
+  })
+}
+
+const selectedOwnMessages = [
+  {
+    chatName: legacyGroup,
+    texts: ['Outgoing to the group', 'Second outgoing to the group'],
+    canResend: false,
+  },
+  {
+    chatName: encryptedGroup,
+    texts: [
+      'Outgoing to the encrypted group',
+      'Second outgoing to the encrypted group',
+    ],
+    canResend: true,
+  },
+]
+
+for (const { chatName, texts, canResend } of selectedOwnMessages) {
+  test(`selected own messages in "${chatName}" ${canResend ? 'offer' : 'offer no'} resend`, async () => {
+    await selectChat(page, chatName)
+    const messageList = page.getByRole('list', { name: 'Messages' })
+    const getMessage = (text: string) =>
+      messageList
+        .getByRole('listitem')
+        .locator('.message')
+        .filter({ has: page.getByText(text, { exact: true }) })
+
+    for (const text of texts) {
+      await getMessage(text).click({ modifiers: ['ControlOrMeta'] })
+    }
+    await expect(
+      messageList.getByRole('listitem').locator('[aria-selected="true"]')
+    ).toHaveCount(texts.length)
+    await getMessage(texts[0]).click({ button: 'right' })
+    await expectMenuItems(
+      canResend ? ['Forward', 'Resend', 'Delete'] : ['Forward', 'Delete'],
+      canResend ? [] : ['Resend']
+    )
+    // Clear the selection
+    await page.keyboard.press('Escape')
+  })
+}
+
+test('private reply to a sender without key is refused', async () => {
+  await selectChat(page, legacyGroup)
+  await page
+    .getByLabel('Messages')
+    .getByText('Incoming from Carol', { exact: true })
+    .click({ button: 'right' })
+  await page.getByRole('menuitem', { name: 'Reply Privately' }).click()
+
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toContainText('You cannot send messages to this chat.')
+  await dialog.getByRole('button', { name: 'OK' }).click()
+  await expect(dialog).not.toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Chat' })).toContainText(
+    legacyGroup
+  )
+})
+
+test('private reply in encrypted group opens the encrypted chat', async () => {
+  const quotedText = 'Incoming from Bob in the encrypted group'
+  await selectChat(page, encryptedGroup)
+  await page
+    .getByLabel('Messages')
+    .getByText(quotedText, { exact: true })
+    .click({ button: 'right' })
+  await page.getByRole('menuitem', { name: 'Reply Privately' }).click()
+
+  await expect(page.getByRole('heading', { name: 'Chat' })).toContainText(
+    encryptedSingleChat
+  )
+  const composer = page.getByRole('region', { name: 'Write a message' })
+  const quote = composer.getByRole('region', { name: 'Reply' })
+  await expect(quote).toContainText(quotedText)
+  await quote.getByRole('button', { name: 'Remove quote' }).click()
+  await expect(quote).not.toBeVisible()
+})
 
 test('legacy chat cannot be selected as forwarding target', async () => {
   const messageText = 'Message to forward'
