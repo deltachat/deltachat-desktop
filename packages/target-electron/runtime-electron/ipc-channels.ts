@@ -38,7 +38,7 @@ export const INVOKE_CHANNELS = Object.freeze([
   'saveFiles',
   'set-desktop-setting',
   'setLocale',
-  'shareText',
+  'shareUrl',
   'startOutgoingVideoCall',
   'themes.getActiveTheme',
   'themes.getAvailableThemes',

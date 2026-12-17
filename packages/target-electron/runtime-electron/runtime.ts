@@ -589,8 +589,8 @@ class ElectronRuntime implements Runtime {
   askForMediaAccess(mediaType: MediaType): Promise<boolean | undefined> {
     return ipcBackend.invoke('askForMediaAccess', mediaType)
   }
-  shareText(text: string): void {
-    ipcBackend.invoke('shareText', text)
+  shareUrl(url: string): void {
+    ipcBackend.invoke('shareUrl', url)
   }
 }
 

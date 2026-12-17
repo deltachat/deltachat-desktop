@@ -238,7 +238,7 @@ export interface Runtime {
   askForMediaAccess: (mediaType: MediaType) => Promise<boolean | undefined>
 
   /** opens the system's share menu, only implemented on macOS */
-  shareText?: (text: string) => void
+  shareUrl?: (url: string) => void
 }
 
 export const runtime: Runtime = (window as any).r

@@ -492,8 +492,8 @@ export function init(
     }
   })
 
-  ipc.handle('shareText', (_ev, text: string) => {
-    new ShareMenu({ texts: [text] }).popup()
+  ipc.handle('shareUrl', (_ev, url: string) => {
+    new ShareMenu({ urls: [url] }).popup()
   })
 
   ipc.handle('electron.shell.openPath', (_ev, path) => {
