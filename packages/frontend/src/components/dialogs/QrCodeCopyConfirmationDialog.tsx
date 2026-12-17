@@ -12,6 +12,7 @@ import Button from '../Button'
 import MailtoDialog from './MailtoDialog'
 import { runtime } from '@deltachat-desktop/runtime-interface'
 import useDialog from '../../hooks/dialog/useDialog'
+import useToast from '../../hooks/useToast'
 import useTranslationFunction from '../../hooks/useTranslationFunction'
 
 import type { DialogProps } from '../../contexts/DialogContext'
@@ -19,7 +20,8 @@ import type { DialogProps } from '../../contexts/DialogContext'
 type Props = {
   message: string
   content: string
-  copyCb?: () => void
+  /** called after the content was copied, forwarded or sent, e.g. to close the parent dialog */
+  doneCb?: () => void
   cancelCb?: () => void
 }
 
@@ -27,27 +29,32 @@ export default function QrCodeCopyConfirmationDialog({
   onClose,
   message,
   content,
-  copyCb,
+  doneCb,
   cancelCb,
 }: DialogProps & Props) {
   const tx = useTranslationFunction()
-  const { openDialog, closeAllDialogs } = useDialog()
+  const { openDialog } = useDialog()
+  const showToast = useToast()
 
-  const onCopy = async () => {
-    await runtime.writeClipboardText(content).then(() => {
-      copyCb && copyCb()
-    })
+  const onDone = () => {
+    doneCb && doneCb()
     onClose()
   }
 
+  const onCopy = async () => {
+    await runtime.writeClipboardText(content)
+    showToast(tx('copied_to_clipboard'))
+    onDone()
+  }
+
   const onForward = () => {
-    onClose()
+    onDone()
     openDialog(MailtoDialog, { messageText: content })
   }
 
   const onEmail = () => {
     runtime.openLink(`mailto:?body=${encodeURIComponent(content)}`)
-    closeAllDialogs()
+    onDone()
   }
 
   const onCancel = () => {
