@@ -1,0 +1,17 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    allow:
+      # Electron releases security fixes almost daily.
+      - dependency-name: electron
+        update-types:
+          - "version-update:semver-minor"
+          - "version-update:semver-patch"
+    schedule:
+      interval: weekly
+    cooldown:
+      # Mostly to satisfy Zizmor https://docs.zizmor.sh/audits/#dependabot-cooldown.
+      default-days: 7
+    commit-message:
+      prefix: chore
