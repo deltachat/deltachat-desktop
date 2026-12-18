@@ -21,7 +21,6 @@ import { selectedAccountId } from '../../../ScreenController'
 import useDialog from '../../../hooks/dialog/useDialog'
 import type { DialogProps } from '../../../contexts/DialogContext'
 import useAlertDialog from '../../../hooks/dialog/useAlertDialog'
-import useToast from '../../../hooks/useToast'
 import QrCodeCopyConfirmationDialog from '../QrCodeCopyConfirmationDialog'
 import { useRpcFetch } from '../../../hooks/useFetch'
 import { SCAN_CONTEXT_TYPE } from '../../../hooks/useProcessQr'
@@ -119,18 +118,12 @@ export function QrCodeShowQrInner({
 }) {
   const tx = useTranslationFunction()
   const { openDialog } = useDialog()
-  const showToast = useToast()
 
   const onCopy = () => {
-    // Pop up confirmation dialog when clicked instead of copying the link directly
     openDialog(QrCodeCopyConfirmationDialog, {
-      message: tx('share_invite_link_explain'),
+      message: tx('share_invite_link_hint'),
       content: qrCode,
-      copyCb: () => {
-        showToast(tx('copied_to_clipboard'))
-        onClose()
-      },
-      // no cancelCb; skip closing the window, maybe the user wants to use the QR code after all
+      doneCb: onClose,
     })
   }
 
@@ -227,14 +220,15 @@ export function QrCodeShowQrInner({
             <div className={styles.qrImage} />
           )}
           <p className={styles.cantScan}>
-            {tx('qrshow_cant_scan_code')}{' '}
+            {tx('qrshow_cant_scan_code')}
+            <br />
             <button
               type='button'
               className={styles.copyLinkButton}
               onClick={onCopy}
               data-testid='copy-qr-code'
             >
-              {tx('menu_copy_link_to_clipboard')}
+              {tx('share_invite_link')}
             </button>
           </p>
         </DialogContent>

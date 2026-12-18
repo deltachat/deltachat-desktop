@@ -392,7 +392,9 @@ class ElectronRuntime implements Runtime {
     ))
     return filePaths
   }
-  openLink(link: `http:${string}` | `https:${string}`): void {
+  openLink(
+    link: `http:${string}` | `https:${string}` | `mailto:${string}`
+  ): void {
     ipcBackend.invoke('electron.shell.openExternal', link)
   }
   private rc_config: RC_Config | null = null
@@ -586,6 +588,9 @@ class ElectronRuntime implements Runtime {
   // undefined is returned if the platform does not support askForMediaAccess
   askForMediaAccess(mediaType: MediaType): Promise<boolean | undefined> {
     return ipcBackend.invoke('askForMediaAccess', mediaType)
+  }
+  shareUrl(url: string): void {
+    ipcBackend.invoke('shareUrl', url)
   }
 }
 

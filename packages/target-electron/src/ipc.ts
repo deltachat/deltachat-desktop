@@ -6,6 +6,7 @@ import {
   dialog,
   nativeImage,
   shell,
+  ShareMenu,
   NativeImage,
   systemPreferences,
 } from 'electron'
@@ -480,14 +481,19 @@ export function init(
   ipc.handle('electron.shell.openExternal', (_ev, url) => {
     if (
       url.toLowerCase().startsWith('http:') ||
-      url.toLowerCase().startsWith('https:')
+      url.toLowerCase().startsWith('https:') ||
+      url.toLowerCase().startsWith('mailto:')
     ) {
       shell.openExternal(url)
     } else {
-      log.error('tried to open a non http/https external link', {
+      log.error('tried to open a non http/https/mailto external link', {
         url,
       })
     }
+  })
+
+  ipc.handle('shareUrl', (_ev, url: string) => {
+    new ShareMenu({ urls: [url] }).popup()
   })
 
   ipc.handle('electron.shell.openPath', (_ev, path) => {

@@ -95,7 +95,9 @@ export interface Runtime {
    * Opens a link in a new Window or in the Browser
    * @param link
    */
-  openLink(link: `http:${string}` | `https:${string}`): void
+  openLink(
+    link: `http:${string}` | `https:${string}` | `mailto:${string}`
+  ): void
   showOpenFileDialog(options: RuntimeOpenDialogOptions): Promise<string[]>
   downloadFile(pathToSource: string, filename: string): Promise<void>
   downloadFiles(
@@ -234,6 +236,9 @@ export interface Runtime {
 
   // undefined if the platform does not support askForMediaAccess
   askForMediaAccess: (mediaType: MediaType) => Promise<boolean | undefined>
+
+  /** opens the system's share menu, only implemented on macOS */
+  shareUrl?: (url: string) => void
 }
 
 export const runtime: Runtime = (window as any).r
