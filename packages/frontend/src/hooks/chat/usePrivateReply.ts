@@ -23,25 +23,25 @@ export default function usePrivateReply() {
       const quotedMessageId = message.id
       const contactId = message.fromId
 
-      // The 1:1 chat with a sender without a key (e.g. from an old
-      // unencrypted group) can't be written to.
       const existingChatId = await BackendRemote.rpc.getChatIdByContactId(
         accountId,
         contactId
       )
-      if (
-        existingChatId !== null &&
-        !(await BackendRemote.rpc.canSend(accountId, existingChatId))
-      ) {
-        await openAlertDialog({ message: tx('cannot_send_to_chat') })
-        return
-      }
-      const chatId = await createChatByContactId(accountId, contactId)
-      if (
+      // `getChatIdByContactId` doesn't return the blocked 1:1 chat
+      // of a blocked contact, but such a chat may exist.
+      const isNewChat =
         existingChatId === null &&
-        !(await BackendRemote.rpc.canSend(accountId, chatId))
-      ) {
-        await BackendRemote.rpc.deleteChat(accountId, chatId)
+        !(await BackendRemote.rpc.getContact(accountId, contactId)).isBlocked
+
+      // Also accepts a contact request or unblocks an existing chat.
+      const chatId = await createChatByContactId(accountId, contactId)
+
+      // The 1:1 chat with a sender without a key (e.g. from an old
+      // unencrypted group) can't be written to.
+      if (!(await BackendRemote.rpc.canSend(accountId, chatId))) {
+        if (isNewChat) {
+          await BackendRemote.rpc.deleteChat(accountId, chatId)
+        }
         await openAlertDialog({ message: tx('cannot_send_to_chat') })
         return
       }
