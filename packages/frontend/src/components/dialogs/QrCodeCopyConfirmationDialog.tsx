@@ -20,7 +20,7 @@ import type { DialogProps } from '../../contexts/DialogContext'
 type Props = {
   message: string
   content: string
-  /** called after the content was copied, forwarded or sent, e.g. to close the parent dialog */
+  /** called after the content was copied, e.g. to close the parent dialog */
   doneCb?: () => void
 }
 
@@ -31,7 +31,7 @@ export default function QrCodeCopyConfirmationDialog({
   doneCb,
 }: DialogProps & Props) {
   const tx = useTranslationFunction()
-  const { openDialog } = useDialog()
+  const { openDialog, closeAllDialogs } = useDialog()
   const showToast = useToast()
 
   const onDone = () => {
@@ -46,13 +46,13 @@ export default function QrCodeCopyConfirmationDialog({
   }
 
   const onForward = () => {
-    onDone()
+    closeAllDialogs()
     openDialog(MailtoDialog, { messageText: content })
   }
 
   const onEmail = () => {
     runtime.openLink(`mailto:?body=${encodeURIComponent(content)}`)
-    onDone()
+    closeAllDialogs()
   }
 
   return (
