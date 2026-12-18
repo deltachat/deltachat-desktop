@@ -7,7 +7,6 @@ import useTranslationFunction from '../../hooks/useTranslationFunction'
 import { type T } from '@deltachat/jsonrpc-client'
 import { DialogProps } from '../../contexts/DialogContext'
 import ProfileInfoHeader from '../ProfileInfoHeader'
-import { shouldDisableClickForFullscreen } from '../Avatar'
 import { BackendRemote } from '../../backend-com'
 import { useRpcFetch } from '../../hooks/useFetch'
 import { ContextMenuItem } from '../ContextMenu'
@@ -15,18 +14,17 @@ import { ContextMenuContext } from '../../contexts/ContextMenuContext'
 import useChatDialog from '../../hooks/chat/useChatDialog'
 
 /**
- * This dialog is used to display the profile of a mailing list
- * (chatType == 'Mailinglist') or a channel as seen by recipient.
- * (chatType == 'InBroadcast')
+ * This dialog is used to display the profile of a channel as seen by
+ * a recipient (chatType == 'InBroadcast').
  *
  * The main difference to other groups (which use ViewGroup):
- * you don't see other receivers here and you can not edit the group.
+ * you don't see other receivers here and you can not edit the channel.
  */
-export default function MailingListProfile(
+export default function InBroadcastProfile(
   props: {
     accountId: number
-    chat: T.BasicChat & {
-      chatType: 'Mailinglist' | 'InBroadcast'
+    chat: Pick<T.FullChat, 'id' | 'name' | 'profileImage' | 'color'> & {
+      chatType: 'InBroadcast'
     }
   } & DialogProps
 ) {
@@ -34,25 +32,22 @@ export default function MailingListProfile(
 
   const tx = useTranslationFunction()
 
-  const onClickMenu = useMailingListProfileMenu(chat)
+  const onClickMenu = useInBroadcastProfileMenu(chat)
 
-  const descriptionFetch = useRpcFetch(
-    BackendRemote.rpc.getChatDescription,
-    chat.chatType === 'InBroadcast' ? [accountId, chat.id] : null
-  )
+  const descriptionFetch = useRpcFetch(BackendRemote.rpc.getChatDescription, [
+    accountId,
+    chat.id,
+  ])
   const groupDescription = descriptionFetch?.result?.ok
     ? descriptionFetch.result.value
     : null
 
-  const title =
-    chat.chatType === 'Mailinglist' ? tx('mailing_list') : tx('channel')
-
   return (
     <Dialog onClose={onClose} fixed>
-      <DialogHeader title={title} onClose={onClose}>
+      <DialogHeader title={tx('channel')} onClose={onClose}>
         <HeaderButton
-          id='mailing-list-profile-menu'
-          data-testid='mailing-list-profile-menu'
+          id='in-broadcast-profile-menu'
+          data-testid='in-broadcast-profile-menu'
           onClick={onClickMenu}
           icon='more_vert'
           iconSize={24}
@@ -65,7 +60,7 @@ export default function MailingListProfile(
             avatarPath={chat.profileImage ? chat.profileImage : undefined}
             color={chat.color}
             displayName={chat.name}
-            disableFullscreen={shouldDisableClickForFullscreen(chat)}
+            disableFullscreen={false}
             description={groupDescription ?? undefined}
           />
           <div style={{ margin: '1rem 0' }}></div>
@@ -76,10 +71,10 @@ export default function MailingListProfile(
 }
 
 /**
- * Three-dot menu for the mailing list / channel (recipient side) profile.
+ * Three-dot menu for the channel (recipient side) profile.
  * just to be consistent with other profiles, although the menu has only one item
  */
-function useMailingListProfileMenu(chat: T.BasicChat) {
+function useInBroadcastProfileMenu(chat: Pick<T.FullChat, 'id'>) {
   const { openContextMenu } = useContext(ContextMenuContext)
   const { openEncryptionInfoDialog } = useChatDialog()
   const tx = useTranslationFunction()

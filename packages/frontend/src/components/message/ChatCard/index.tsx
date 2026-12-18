@@ -20,17 +20,9 @@ type Props = {
 }
 
 export function shouldShowChatCard(
-  chat: Pick<
-    T.FullChat,
-    'chatType' | 'isEncrypted' | 'isSelfTalk' | 'isDeviceChat'
-  >
+  chat: Pick<T.FullChat, 'isSelfTalk' | 'isDeviceChat'>
 ): boolean {
-  return (
-    chat.isEncrypted &&
-    !chat.isSelfTalk &&
-    !chat.isDeviceChat &&
-    chat.chatType !== 'Mailinglist'
-  )
+  return !chat.isSelfTalk && !chat.isDeviceChat
 }
 
 /** Avatar, name and subtitle, which open the chat's profile. */

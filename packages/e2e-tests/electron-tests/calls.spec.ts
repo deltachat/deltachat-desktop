@@ -28,7 +28,7 @@ let aliceUser: User
 let bobUser: User
 
 async function onboard(dc: DeltaChatElectron, name: string) {
-  return createNewProfile(dc.mainWindow, name, true, true, text =>
+  return createNewProfile(dc.mainWindow, name, true, text =>
     dc.setClipboard(text)
   )
 }

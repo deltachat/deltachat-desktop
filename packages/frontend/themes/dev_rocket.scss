@@ -226,12 +226,6 @@ $navbarBgLight: $borderColor;
 .metadata.with-image-no-caption > .date {
   color: var(--messageMetadataIncoming);
 }
-.metadata.with-image-no-caption > .email-icon {
-  -webkit-mask: url(./images/icons/email.svg) no-repeat center;
-  -webkit-mask-size: 125%;
-  background-color: var(--messageMetadataIconColorIncoming);
-}
-
 .message > .author-avatar {
   display: none;
 }

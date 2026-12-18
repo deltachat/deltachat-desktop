@@ -3,7 +3,7 @@ import type { T } from '@deltachat/jsonrpc-client'
 
 import { Timespans } from '@deltachat-desktop/shared/constants'
 import { ContextMenuItem } from '../ContextMenu'
-import MailingListProfile from '../dialogs/MailingListProfile'
+import InBroadcastProfile from '../dialogs/InBroadcastProfile'
 import { BackendRemote } from '../../backend-com'
 import { selectedAccountId } from '../../ScreenController'
 import { ContextMenuContext } from '../../contexts/ContextMenuContext'
@@ -27,17 +27,13 @@ const log = getLogger('ChatListContextMenu')
  * When true, the menu shows "Leave" instead of "Delete Chat".
  */
 export function canLeaveChat(
-  chat: Pick<
-    ChatListItem,
-    'chatType' | 'isEncrypted' | 'isSelfInGroup' | 'isContactRequest'
-  >
+  chat: Pick<ChatListItem, 'chatType' | 'isSelfInGroup' | 'isContactRequest'>
 ): boolean {
   if (chat.chatType === 'InBroadcast') {
     return chat.isSelfInGroup
   }
   if (
     chat.chatType === 'Group' &&
-    chat.isEncrypted &&
     chat.isSelfInGroup &&
     !chat.isContactRequest
   ) {
@@ -64,7 +60,6 @@ type ChatListItem = Pick<
   | 'isSelfTalk'
   | 'isSelfInGroup'
   | 'isContactRequest'
-  | 'isEncrypted'
   | 'dmChatContact'
 >
 
@@ -85,7 +80,6 @@ export function fullChatToChatListItem(chat: T.FullChat): ChatListItem {
     isSelfTalk: chat.isSelfTalk,
     isSelfInGroup: chat.selfInGroup,
     isContactRequest: chat.isContactRequest,
-    isEncrypted: chat.isEncrypted,
     // https://github.com/chatmail/core/blob/a3328ea2de1e675b1418b4e2ca0c23f88828c558/deltachat-jsonrpc/src/api/types/chat_list.rs#L130-L146
     dmChatContact:
       chat.chatType === 'Single' && chat.contactIds.length > 0
@@ -229,13 +223,10 @@ function buildViewEditMenuItems(
   tx: ReturnType<typeof useTranslationFunction>
 ): (ContextMenuItem | false)[] {
   const onViewProfile = async () => {
-    if (
-      relatedChat.chatType !== 'InBroadcast' &&
-      relatedChat.chatType !== 'Mailinglist'
-    ) {
+    if (relatedChat.chatType !== 'InBroadcast') {
       openViewProfileDialog(accountId, relatedChat.contactIds[0])
     } else {
-      openDialog(MailingListProfile, {
+      openDialog(InBroadcastProfile, {
         accountId,
         chat: relatedChat as T.FullChat & {
           chatType: typeof relatedChat.chatType
@@ -458,9 +449,7 @@ export function useChatContextMenu(): {
     const ephemeralMessagesMenuItem = isMainView &&
       relatedChat &&
       relatedChat.canSend &&
-      relatedChat.chatType !== 'InBroadcast' &&
-      relatedChat.chatType !== 'Mailinglist' &&
-      relatedChat.isEncrypted && {
+      relatedChat.chatType !== 'InBroadcast' && {
         label: tx('ephemeral_messages'),
         action: onDisappearingMessages,
       }
@@ -513,10 +502,12 @@ export function useChatContextMenu(): {
       archive,
       { type: 'separator' },
       ...(!isMainView ? viewEditMenuItems : []),
-      // Clone Group
+      // Clone Group. Not for groups without members, which includes
+      // read-only legacy groups (former unencrypted groups and mailing lists)
       isMainView &&
         relatedChat &&
-        isGroup && {
+        isGroup &&
+        relatedChat.contactIds.length > 0 && {
           label: tx('clone_chat'),
           action: () => {
             openDialog(CloneChat, { chatTemplateId: relatedChat.id })

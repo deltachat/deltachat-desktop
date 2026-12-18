@@ -3,35 +3,6 @@ import { clearNotificationsForChat } from '../system-integration/notifications'
 
 import { C } from '@deltachat/jsonrpc-client'
 
-/**
- * Finds basic info, like contact id and the related chat ID of a contact based
- * on it's email address.
- *
- * The contact id can be null if this email address is unknown. If no chat
- * exists yet with this contact the chat id will be null as well.
- */
-export async function getChatInfoByEmail(
-  accountId: number,
-  email: string
-): Promise<{
-  chatId: number | null
-  contactId: number | null
-}> {
-  const contactId = await BackendRemote.rpc.lookupContactIdByAddr(
-    accountId,
-    email
-  )
-
-  const chatId = contactId
-    ? await BackendRemote.rpc.getChatIdByContactId(accountId, contactId)
-    : null
-
-  return {
-    contactId,
-    chatId,
-  }
-}
-
 export async function saveLastChatId(accountId: number, chatId: number | null) {
   await BackendRemote.rpc.setConfig(
     accountId,
@@ -65,18 +36,8 @@ export function marknoticedChat(accountId: number, chatId: number) {
 
 export async function createChatByContactId(
   accountId: number,
-  contactId: number | null,
-  email?: string
+  contactId: number
 ): Promise<number> {
-  // Create contact first with given email address if it doesn't exist yet
-  if (!contactId) {
-    if (!email) {
-      throw new Error('either contactId or email needs to be set')
-    }
-
-    contactId = await BackendRemote.rpc.createContact(accountId, email, null)
-  }
-
   return await BackendRemote.rpc.createChatByContactId(accountId, contactId)
 }
 

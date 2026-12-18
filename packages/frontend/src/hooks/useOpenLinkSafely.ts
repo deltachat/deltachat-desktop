@@ -13,9 +13,9 @@ export default function useOpenLinkSafely() {
   const openNonMailtoLinkSafely = useOpenNonMailtoLinkSafely()
 
   return useCallback(
-    async (accountId: number, url: string) => {
+    async (url: string) => {
       if (url.startsWith('mailto:')) {
-        openMailtoLink(accountId, url)
+        openMailtoLink(url)
       } else {
         await openNonMailtoLinkSafely(url)
       }
@@ -25,7 +25,7 @@ export default function useOpenLinkSafely() {
 }
 
 /**
- * Same as {@link useOpenLinkSafely}, but does not require `accountId`,
+ * Same as {@link useOpenLinkSafely},
  * but the caller guarantees that `url` is not a `mailto:` link.
  */
 export function useOpenNonMailtoLinkSafely() {

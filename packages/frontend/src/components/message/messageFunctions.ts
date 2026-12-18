@@ -128,7 +128,6 @@ export function isMessageEditable(
 ): boolean {
   return (
     message.fromId === C.DC_CONTACT_ID_SELF &&
-    chat.isEncrypted &&
     message.text !== '' &&
     chat.canSend &&
     !message.isInfo &&
@@ -137,12 +136,18 @@ export function isMessageEditable(
   )
 }
 
+/**
+ * Core's `resendMessages` does not check whether the chat
+ * can be written to, so we have to check it here.
+ */
 export function isMessageResendable(
   message: Pick<T.Message, 'viewType' | 'isInfo'> & {
     sender: Pick<T.Message['sender'], 'id'>
-  }
+  },
+  chat: Pick<T.FullChat, 'canSend'>
 ) {
   return (
+    chat.canSend &&
     message.sender.id === C.DC_CONTACT_ID_SELF &&
     !message.isInfo &&
     message.viewType !== 'Call'

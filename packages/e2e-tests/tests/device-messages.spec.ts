@@ -79,7 +79,7 @@ async function importBackupAndWait(page: Page) {
 }
 
 test('no changelog for a profile created on this device', async () => {
-  await createNewProfile(pageA, 'Alice', true, true)
+  await createNewProfile(pageA, 'Alice', true)
   await expectNoChangelogAfterRestart(pageA)
 })
 

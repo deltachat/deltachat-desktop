@@ -247,7 +247,7 @@ export default function useProcessQR() {
 
       // Scanned string is actually a link to an email address
       if (url.toLowerCase().startsWith('mailto:')) {
-        await openMailtoLink(accountId, url)
+        await openMailtoLink(url)
         return callback?.()
       }
 
@@ -366,23 +366,6 @@ export default function useProcessQR() {
         })
         // Note that the callback here applies to the old account.
         // As of writing it's only for closing dialogs, so this should be fine.
-        return callback?.()
-      }
-
-      // DC_FPR_OK: Verify contact fingerprint
-      if (qr.kind === 'fprOk') {
-        const contact = await BackendRemote.rpc.getContact(
-          accountId,
-          qr.contact_id
-        )
-
-        // TODO apparently we are supposed to suggest
-        // to start the chat with this contact.
-        const _userConfirmed = await openConfirmationDialog({
-          message: `The fingerprint of ${contact.displayName} is valid!`,
-          confirmLabel: tx('ok'),
-        })
-
         return callback?.()
       }
 

@@ -2,7 +2,6 @@ import { getLogger } from '@deltachat-desktop/shared/logger'
 import { BackendRemote } from './backend-com'
 import { DragRegionOverlay, printCallCounterResult } from './debug-tools'
 import { runtime } from '@deltachat-desktop/runtime-interface'
-import { selectedAccountId } from './ScreenController'
 
 const log = getLogger('renderer/experiments')
 
@@ -11,8 +10,6 @@ class Experimental {
     // eslint-disable-next-line no-console
     console.log(`
 These functions are highly experimental, use at your own risk.
-- importContacts (contacts:[email,name][]) // for mass importing contacts
-    example: type "exp.importContacts([['email1@example.com', 'Heinz Herlich'],['bea@example.com','Berta Bissig']])"
 - getAllAccounts() // list all accounts
 
 only for debugging:
@@ -26,22 +23,6 @@ only for debugging:
   }
   constructor() {
     window.exp = this
-  }
-
-  async importContacts(contacts: [string, string][]) {
-    const accountId = selectedAccountId()
-    let error_count = 0
-    for (const contact of contacts) {
-      if (
-        await BackendRemote.rpc.createContact(accountId, contact[0], contact[1])
-      )
-        log.debug('created contact', contact[1], contact[0])
-      else {
-        log.error('error on creating contact', contact[1], contact[0])
-        error_count++
-      }
-    }
-    log.info(`Imported ${contacts.length - error_count} contacts`)
   }
 
   testErrorLogging() {

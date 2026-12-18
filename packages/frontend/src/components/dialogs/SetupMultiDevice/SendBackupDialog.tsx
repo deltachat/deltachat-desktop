@@ -88,7 +88,7 @@ export function SendBackupDialog({ onClose }: DialogProps) {
       setStage('preparing')
       const transfer = BackendRemote.rpc.provideBackup(accountId)
       const qrCode = await BackendRemote.rpc.getBackupQr(accountId)
-      const qrCodeSvg = await BackendRemote.rpc.createQrSvg(qrCode)
+      const qrCodeSvg = await BackendRemote.rpc.createQrSvg(accountId, qrCode)
       setQrSvg(qrCodeSvg)
       setQrContent(qrCode)
       setStage('awaiting_scan')

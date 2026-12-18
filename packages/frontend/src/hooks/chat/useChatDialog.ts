@@ -115,12 +115,7 @@ export default function useChatDialog() {
       chats: Array<
         Pick<
           ChatListItem,
-          | 'id'
-          | 'name'
-          | 'chatType'
-          | 'isEncrypted'
-          | 'isSelfInGroup'
-          | 'isContactRequest'
+          'id' | 'name' | 'chatType' | 'isSelfInGroup' | 'isContactRequest'
         >
       >,
       selectedChatId: number | null

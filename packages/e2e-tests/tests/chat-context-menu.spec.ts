@@ -59,7 +59,7 @@ const closeMenu = async (p: Page) => {
   await expect(p.getByRole('menu')).not.toBeVisible()
 }
 
-test.beforeAll(async ({ browser, isChatmail }) => {
+test.beforeAll(async ({ browser }) => {
   const contextForProfileCreation = await browser.newContext()
   const pageForProfileCreation = await contextForProfileCreation.newPage()
 
@@ -72,8 +72,7 @@ test.beforeAll(async ({ browser, isChatmail }) => {
     numberOfProfiles,
     existingProfiles,
     pageForProfileCreation,
-    browser.browserType().name(),
-    isChatmail
+    browser.browserType().name()
   )
 
   const userA = getUser(0, existingProfiles)

@@ -3,7 +3,7 @@ import { AddMemberInnerDialog } from './AddMemberInnerDialog'
 import { useLazyLoadedContacts } from '../../contact/ContactList'
 import Dialog from '../../Dialog'
 import Icon from '../../Icon'
-import { C, type T } from '@deltachat/jsonrpc-client'
+import type { T } from '@deltachat/jsonrpc-client'
 import type { DialogProps } from '../../../contexts/DialogContext'
 import { Avatar } from '../../Avatar'
 import useTranslationFunction from '../../../hooks/useTranslationFunction'
@@ -25,12 +25,8 @@ export function AddMemberDialog({
     contactCache,
     isContactLoaded,
     loadContacts,
-    queryStrIsValidEmail,
     refreshContacts,
   } = useLazyLoadedContacts(listFlags, queryStr)
-
-  // compare bitwise if address flag is set
-  const allowAddManually = (listFlags & C.DC_GCL_ADDRESS) !== 0
 
   return (
     <Dialog
@@ -50,7 +46,6 @@ export function AddMemberDialog({
           },
           onSearchChange: e => setQueryStr(e.target.value),
           queryStr,
-          queryStrIsValidEmail,
 
           contactIds,
           contactCache,
@@ -59,7 +54,6 @@ export function AddMemberDialog({
           refreshContacts,
 
           groupMembers,
-          allowAddManually,
         }}
       />
     </Dialog>

@@ -46,7 +46,6 @@ import { useReactionsBar, showReactionsUi } from '../ReactionsBar'
 import { ContextMenuContext } from '../../contexts/ContextMenuContext'
 import Reactions from '../Reactions'
 import ShortcutMenu from '../ShortcutMenu'
-import InvalidUnencryptedMailDialog from '../dialogs/InvalidUnencryptedMail'
 import Button from '../Button'
 import VCardComponent from './VCard'
 
@@ -314,10 +313,7 @@ function buildContextMenu(
 
   // Core also refuses to pin messages that failed to send.
   const showPin =
-    chat.isEncrypted &&
-    chat.canSend &&
-    !message.isInfo &&
-    message.state !== C.DC_STATE_OUT_FAILED
+    chat.canSend && !message.isInfo && message.state !== C.DC_STATE_OUT_FAILED
 
   // Only show in groups, don't show on info messages or outgoing messages
   const showReplyPrivately =
@@ -441,7 +437,7 @@ function buildContextMenu(
         ),
     },
     // Resend Message
-    isMessageResendable(message) && {
+    isMessageResendable(message, chat) && {
       label: tx('resend'),
       action: () => {
         BackendRemote.rpc.resendMessages(selectedAccountId(), [message.id])
@@ -591,26 +587,27 @@ async function buildMultiselectContextMenu(
             .toArray()
         ),
     },
-    selectedMessagesIter().every(
-      m =>
-        // Just assume that a message is resendable if it's missing:
-        // we'll simply get a Core error if the action really is impossible.
-        m == null || isMessageResendable(m)
-    ) && {
-      label: tx('resend'),
-      action: async () => {
-        try {
-          await BackendRemote.rpc.resendMessages(accountId, messageIds)
-        } catch (error) {
-          openDialog(AlertDialog, {
-            message: tx(
-              'error_x',
-              'could not resend messages: ' + unknownErrorToString(error)
-            ),
-          })
-        }
+    chat.canSend &&
+      selectedMessagesIter().every(
+        m =>
+          // Just assume that a message is resendable if it's missing:
+          // we'll simply get a Core error if the action really is impossible.
+          m == null || isMessageResendable(m, chat)
+      ) && {
+        label: tx('resend'),
+        action: async () => {
+          try {
+            await BackendRemote.rpc.resendMessages(accountId, messageIds)
+          } catch (error) {
+            openDialog(AlertDialog, {
+              message: tx(
+                'error_x',
+                'could not resend messages: ' + unknownErrorToString(error)
+              ),
+            })
+          }
+        },
       },
-    },
     {
       label: tx('delete'),
       action: () =>
@@ -935,11 +932,6 @@ export default function Message(props: {
       message.systemMessageType === 'ChatProtectionEnabled' ||
       message.systemMessageType === 'ChatE2ee'
 
-    // Message can't be sent because of `Invalid unencrypted mail to <>`
-    // which is sent by chatmail servers.
-    const isInvalidUnencryptedMail =
-      message.systemMessageType === 'InvalidUnencryptedMail'
-
     const isMessagePinnedInfo =
       message.systemMessageType === 'MessagePinned' ||
       message.systemMessageType === 'MessageUnpinned'
@@ -955,8 +947,7 @@ export default function Message(props: {
       (isMessagePinnedInfo && message.parentId) ||
       isLocationStreamingEnabledInfo ||
       message.infoContactId != null ||
-      isProtectionEnabledMsg ||
-      isInvalidUnencryptedMail
+      isProtectionEnabledMsg
 
     let onClick: undefined | (() => void)
     if (isInteractive) {
@@ -990,8 +981,6 @@ export default function Message(props: {
           openViewProfileDialog(accountId, message.infoContactId)
         } else if (isProtectionEnabledMsg) {
           openDialog(ProtectionEnabledDialog)
-        } else if (isInvalidUnencryptedMail) {
-          openDialog(InvalidUnencryptedMailDialog)
         }
       }
     }
@@ -1247,12 +1236,10 @@ export default function Message(props: {
               direction={direction}
               status={status}
               error={message.error || null}
-              downloadState={downloadState}
               isEdited={message.isEdited}
               hasText={hasText}
               hasLocation={hasLocation}
               timestamp={message.timestamp * 1000}
-              encrypted={message.showPadlock}
               isSavedMessage={isOrHasSavedMessage}
               isPinned={message.isPinned}
               onClickError={() =>
