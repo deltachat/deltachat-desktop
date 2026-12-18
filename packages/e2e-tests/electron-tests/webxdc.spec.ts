@@ -6,6 +6,7 @@
  * sent to a group without other members.
  */
 import { test, expect, type Page } from '@playwright/test'
+import { createSocket } from 'node:dgram'
 import { join } from 'node:path'
 
 import { DeltaChatElectron, attachLogsOnFailure } from '../electron-helper.js'
@@ -81,6 +82,46 @@ test('apps without internet access cannot reach the network', async () => {
     )
   )
   expect(result).toBe('blocked')
+})
+
+test('app responses restrict connections to the app itself', async () => {
+  const header = await xdcWindow.evaluate(() =>
+    fetch(location.href).then(r => r.headers.get('Connection-Allowlist'))
+  )
+  expect(header).toBe('(response-origin)')
+})
+
+test('apps cannot reach a STUN server through WebRTC', async () => {
+  const stunServer = createSocket('udp4')
+  let receivedPackets = 0
+  stunServer.on('message', () => receivedPackets++)
+  await new Promise<void>(resolve =>
+    stunServer.bind(0, '127.0.0.1', () => resolve())
+  )
+  try {
+    // An IP literal, so that blocking DNS alone wouldn't prevent the connection
+    const stunUrl = `stun:127.0.0.1:${stunServer.address().port}`
+    await xdcWindow.evaluate(async urls => {
+      const pc = new RTCPeerConnection({ iceServers: [{ urls }] })
+      pc.createDataChannel('probe')
+      await pc.setLocalDescription(await pc.createOffer())
+      await new Promise<void>(resolve => {
+        const timeout = setTimeout(resolve, 3000)
+        pc.onicegatheringstatechange = () => {
+          if (pc.iceGatheringState === 'complete') {
+            clearTimeout(timeout)
+            resolve()
+          }
+        }
+      })
+      pc.close()
+    }, stunUrl)
+    // give packets that are already on their way time to arrive
+    await new Promise(resolve => setTimeout(resolve, 500))
+    expect(receivedPackets).toBe(0)
+  } finally {
+    stunServer.close()
+  }
 })
 
 test('starting an already open app reuses its window', async () => {
