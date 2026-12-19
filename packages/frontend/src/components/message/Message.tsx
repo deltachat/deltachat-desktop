@@ -1043,7 +1043,7 @@ export default function Message(props: {
     ? true
     : !!message.savedMessageId
 
-  let content = (
+  const content = (
     <div dir='auto' className='text'>
       {text !== null ? (
         <MessageBody
@@ -1064,10 +1064,10 @@ export default function Message(props: {
 
   const { downloadState } = message
 
+  let downloadSection: React.JSX.Element | null = null
   if (downloadState !== 'Done') {
-    content = (
+    downloadSection = (
       <div className={'download'}>
-        {text} {'- '}
         {downloadState == 'Failure' && (
           <span key='fail' className={'failed'}>
             {tx('download_failed')}
@@ -1224,6 +1224,7 @@ export default function Message(props: {
               {tx('show_full_message')}
             </button>
           )}
+          {downloadSection}
           <footer
             className={classNames(styles.messageFooter, {
               [styles.onlyMedia]: isWithoutText,
