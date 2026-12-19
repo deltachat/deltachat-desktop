@@ -187,11 +187,11 @@ catalogs:
       specifier: ^1.0
       version: 1.0.1
     '@deltachat/jsonrpc-client':
-      specifier: 2.71.0
-      version: 2.71.0
+      specifier: 2.72.0
+      version: 2.72.0
     '@deltachat/stdio-rpc-server':
-      specifier: 2.71.0
-      version: 2.71.0
+      specifier: 2.72.0
+      version: 2.72.0
     '@types/chai':
       specifier: ^4.3.17
       version: 4.3.20
@@ -323,7 +323,7 @@ importers:
         version: link:../shared
       '@deltachat/jsonrpc-client':
         specifier: 'catalog:'
-        version: 2.71.0(ws@8.23.1)
+        version: 2.72.0(ws@8.23.1)
       '@emoji-mart-awesome/react':
         specifier: 1.0.0
         version: 1.0.0(emoji-mart-awesome@3.0.0(patch_hash=696d6dcdd58af988d4dfa9da7946a2b07c86739639b6eb8e19046f6042730029))(react@19.3.1)
@@ -471,7 +471,7 @@ importers:
         version: link:../shared
       '@deltachat/jsonrpc-client':
         specifier: 'catalog:'
-        version: 2.71.0(ws@8.23.1)
+        version: 2.72.0(ws@8.23.1)
       '@types/node':
         specifier: 'catalog:'
         version: 22.15.33
@@ -480,7 +480,7 @@ importers:
     dependencies:
       '@deltachat/jsonrpc-client':
         specifier: 'catalog:'
-        version: 2.71.0(ws@8.23.1)
+        version: 2.72.0(ws@8.23.1)
       error-stack-parser:
         specifier: ^2.1.4
         version: 2.1.4
@@ -517,10 +517,10 @@ importers:
         version: link:../shared
       '@deltachat/jsonrpc-client':
         specifier: 'catalog:'
-        version: 2.71.0(ws@8.23.1)
+        version: 2.72.0(ws@8.23.1)
       '@deltachat/stdio-rpc-server':
         specifier: 'catalog:'
-        version: 2.71.0(@deltachat/jsonrpc-client@2.71.0(ws@8.23.1))
+        version: 2.72.0(@deltachat/jsonrpc-client@2.72.0(ws@8.23.1))
       '@types/express-session':
         specifier: ^1.18.0
         version: 1.18.1
@@ -569,10 +569,10 @@ importers:
         version: 1.0.1
       '@deltachat/jsonrpc-client':
         specifier: 'catalog:'
-        version: 2.71.0(ws@8.23.1)
+        version: 2.72.0(ws@8.23.1)
       '@deltachat/stdio-rpc-server':
         specifier: 'catalog:'
-        version: 2.71.0(@deltachat/jsonrpc-client@2.71.0(ws@8.23.1))
+        version: 2.72.0(@deltachat/jsonrpc-client@2.72.0(ws@8.23.1))
       escape-html:
         specifier: ^1.0.3
         version: 1.0.3
@@ -735,61 +735,61 @@ packages:
   '@deltachat/calls-webapp@1.0.1':
     resolution: {integrity: sha512-pG3/PqUPGIBglg+W77KAS6EHM20U8om8B/48IcnK4J2CgRJxQdPOOupFJcuisD+rITz87DO/T8Jwy3dicRnclw==}
 
-  '@deltachat/jsonrpc-client@2.71.0':
-    resolution: {integrity: sha512-cEYvwJXRed13gF7HrWrSC91MT+rxz2cp/znqtEkNF/otXvQXUPZxuZNmpmusHk1ZxaWob7v//auL8rxSLb4hhw==}
+  '@deltachat/jsonrpc-client@2.72.0':
+    resolution: {integrity: sha512-6BgTah9sKgXSij3Bj83cfyUjxlnlkBxGwmNJxkN00q1sa5soqsORbUbRUHJhbZUnEUx1c8A76BDztrcR22qFYQ==}
 
-  '@deltachat/stdio-rpc-server-android-arm64@2.71.0':
-    resolution: {integrity: sha512-EdA//krcMG+uV1u8DAzuaDjSJnbcUBrVdqtbPvO6HCITp55md6GbhSnun6ubn/rka0is8bVKIWwOQdurdMpufQ==}
+  '@deltachat/stdio-rpc-server-android-arm64@2.72.0':
+    resolution: {integrity: sha512-EmqJzCZB+GoeTFcUtxEJBIY+hHO+nzkl0WLfNZKZzCqge8vtfOttrQ+U7tJUbKnXH90ca0Y1LpnQpKBTo6xEBA==}
     cpu: [arm64]
     os: [android]
 
-  '@deltachat/stdio-rpc-server-android-arm@2.71.0':
-    resolution: {integrity: sha512-ooh7QsP/liWm8NJqyQvH2clBQYiRec5DtmmXLRhQXgKrSyjccUVEwiGRZ5xMWTM1iooBxeVSONPxMz8hTnxXCg==}
+  '@deltachat/stdio-rpc-server-android-arm@2.72.0':
+    resolution: {integrity: sha512-DR99rqb8U5UZyhIn9uIUMdwJ4mmqYxGSXgIPWFndCv1n1vPs/Qb64g1WPoq9LMKcwxf3AhsLrmP0cB8tk3hSmQ==}
     cpu: [arm]
     os: [android]
 
-  '@deltachat/stdio-rpc-server-darwin-arm64@2.71.0':
-    resolution: {integrity: sha512-gko0S9hrfZXtaifZb0Qz7/dL8a2gKxU3hJKmBJyEQgp5iAdSOnqtG1UMQmGK6G5I0eh8kp/UaGrlI0P4rAIQnQ==}
+  '@deltachat/stdio-rpc-server-darwin-arm64@2.72.0':
+    resolution: {integrity: sha512-qcVhpfLGGjsW22GtHMFa8LOL0lk4WELi3DJe7JeYHT+mI0W6K8x+IFmhInJ49BJqhh0NZm/mpmH7o9pjQaRjfA==}
     cpu: [arm64]
     os: [darwin]
 
-  '@deltachat/stdio-rpc-server-darwin-x64@2.71.0':
-    resolution: {integrity: sha512-VLpw/HB7Ph1Sge7jIIcbrDr/knEglfEKON4wQFZBbJrci8jWiLiJ4r7N+mfuIQ9knPfae6NZWEEwELuZx5CrfA==}
+  '@deltachat/stdio-rpc-server-darwin-x64@2.72.0':
+    resolution: {integrity: sha512-my4cqJpcB9XH0nQgAyYNi16rk+XFpS8bZ9ZQz9lhsXOlhSmIqrCTMJbZ4gx9IReBzjIiovD8kTRnhAY9S6CCuQ==}
     cpu: [x64]
     os: [darwin]
 
-  '@deltachat/stdio-rpc-server-linux-arm64@2.71.0':
-    resolution: {integrity: sha512-PvOf54DOK2fRes128/D/rrC4B/7J1+xfeLqoTvz3WUusWY8av2PtnMPYmNlZxgshrjE431DpYST9Q2dyj2LmLg==}
+  '@deltachat/stdio-rpc-server-linux-arm64@2.72.0':
+    resolution: {integrity: sha512-kvtUEcfLft9Wr1YjTX77+tMBhhYQBrTfVwWGMXko5W6Kgd+IIF0PwXcmxIf/pD31I6mgRKLvLAYpMj0P+5Q9SA==}
     cpu: [arm64]
     os: [linux]
 
-  '@deltachat/stdio-rpc-server-linux-arm@2.71.0':
-    resolution: {integrity: sha512-0/JEBu+bOYfQizakgS1yiXvZ8SOUSYGQaM+/AXyiD1u6WJXdxrCjW60plFOEJTSNUVAJqkzvrExXegY8e7VDjg==}
+  '@deltachat/stdio-rpc-server-linux-arm@2.72.0':
+    resolution: {integrity: sha512-QZn8itfq/uIOKiBbd+hueqtSLLbHH+H+k3pw+h+dc8mjMrToJl0aBwKH2xszMB9/xw/XrcqRbxNGn6lA+WH16A==}
     cpu: [arm]
     os: [linux]
 
-  '@deltachat/stdio-rpc-server-linux-ia32@2.71.0':
-    resolution: {integrity: sha512-cnNCB3mCcnb9sJKA2yK12ISWQWJ+eeHedGC+V8BulYNdLEY3tB1C7wIhe5leun4bDriIpvb7OEK8YkcrtBIPPw==}
+  '@deltachat/stdio-rpc-server-linux-ia32@2.72.0':
+    resolution: {integrity: sha512-E/6eFkkmYrPPp9hbroXAgztEzKgMn2MXXAh17EI+cqXteudobEuEl9SNmcPyYM4MsHtUVitucXu5TGpQlqjIFA==}
     cpu: [ia32]
     os: [linux]
 
-  '@deltachat/stdio-rpc-server-linux-x64@2.71.0':
-    resolution: {integrity: sha512-B/rYLPuLCbsWZBfdUxoWew/Y2HH/PoCCYkoWw6RTlparqIbNoidTMXsT+V+qpSYgja7J13C/8zh3apTOKDwElg==}
+  '@deltachat/stdio-rpc-server-linux-x64@2.72.0':
+    resolution: {integrity: sha512-hIW2DBXS8WtpdNwDoQupI0qP6Yes1mlv5xXuU8Xcr7DrcoiuL2mQPxOlpAisr8NXrgGuQktTxbJYfMCVnkZzNw==}
     cpu: [x64]
     os: [linux]
 
-  '@deltachat/stdio-rpc-server-win32-ia32@2.71.0':
-    resolution: {integrity: sha512-MePZlZYEikaCQUdCeuisIyZpuEDDRXLMYuRiJA9Oe2g+WKYYp+Qs0YQnAcTbX5tuWVW+pWNWMX0hzeyKNdk7mA==}
+  '@deltachat/stdio-rpc-server-win32-ia32@2.72.0':
+    resolution: {integrity: sha512-l8Nyb1dGs06E7yLK8/JGexbgdGQlTr5lFVTsiUZk97Q7iwAzExl87rqxkAR8tRnDk3vNkeSIQu6pE0UgwW7C+w==}
     cpu: [ia32]
     os: [win32]
 
-  '@deltachat/stdio-rpc-server-win32-x64@2.71.0':
-    resolution: {integrity: sha512-31FcPYZOOeYzT3dOswzNc//OcCcgxNT4hB4gnVOXNxnEyZJdf65tGTBFtEnU6ckpzd4VGZDPeHGk1gwBb8kckQ==}
+  '@deltachat/stdio-rpc-server-win32-x64@2.72.0':
+    resolution: {integrity: sha512-yVT5vhHarx98mEcqrnaPGxFh57pSRhqwy1vnrwZ4DcTxtGS8vry5ksJbp5WDzZ1ljxDOqKg21QMTz3MmGGJ0kw==}
     cpu: [x64]
     os: [win32]
 
-  '@deltachat/stdio-rpc-server@2.71.0':
-    resolution: {integrity: sha512-cK9W/SuzKu2RfSF9ArjUIdZiGjCnc2g1ecEv2daMstXM6OJXCQGj7nv3cZJ0lXsHNn1T1BzBUefjOdW5yCaf5Q==}
+  '@deltachat/stdio-rpc-server@2.72.0':
+    resolution: {integrity: sha512-XtednUBlStBr1mNTCbgIpSopMd4llNRzAKoTJO29WYUyoDslwnxCE1V6T5cbpxM0btKOMp/uTYuw0vUNkiilwg==}
     peerDependencies:
       '@deltachat/jsonrpc-client': '*'
 
@@ -4316,7 +4316,7 @@ snapshots:
     transitivePeerDependencies:
       - preact-render-to-string
 
-  '@deltachat/jsonrpc-client@2.71.0(ws@8.23.1)':
+  '@deltachat/jsonrpc-client@2.72.0(ws@8.23.1)':
     dependencies:
       '@deltachat/tiny-emitter': 3.0.0
       isomorphic-ws: 5.0.0(ws@8.23.1)
@@ -4326,50 +4326,50 @@ snapshots:
       - utf-8-validate
       - ws
 
-  '@deltachat/stdio-rpc-server-android-arm64@2.71.0':
+  '@deltachat/stdio-rpc-server-android-arm64@2.72.0':
     optional: true
 
-  '@deltachat/stdio-rpc-server-android-arm@2.71.0':
+  '@deltachat/stdio-rpc-server-android-arm@2.72.0':
     optional: true
 
-  '@deltachat/stdio-rpc-server-darwin-arm64@2.71.0':
+  '@deltachat/stdio-rpc-server-darwin-arm64@2.72.0':
     optional: true
 
-  '@deltachat/stdio-rpc-server-darwin-x64@2.71.0':
+  '@deltachat/stdio-rpc-server-darwin-x64@2.72.0':
     optional: true
 
-  '@deltachat/stdio-rpc-server-linux-arm64@2.71.0':
+  '@deltachat/stdio-rpc-server-linux-arm64@2.72.0':
     optional: true
 
-  '@deltachat/stdio-rpc-server-linux-arm@2.71.0':
+  '@deltachat/stdio-rpc-server-linux-arm@2.72.0':
     optional: true
 
-  '@deltachat/stdio-rpc-server-linux-ia32@2.71.0':
+  '@deltachat/stdio-rpc-server-linux-ia32@2.72.0':
     optional: true
 
-  '@deltachat/stdio-rpc-server-linux-x64@2.71.0':
+  '@deltachat/stdio-rpc-server-linux-x64@2.72.0':
     optional: true
 
-  '@deltachat/stdio-rpc-server-win32-ia32@2.71.0':
+  '@deltachat/stdio-rpc-server-win32-ia32@2.72.0':
     optional: true
 
-  '@deltachat/stdio-rpc-server-win32-x64@2.71.0':
+  '@deltachat/stdio-rpc-server-win32-x64@2.72.0':
     optional: true
 
-  '@deltachat/stdio-rpc-server@2.71.0(@deltachat/jsonrpc-client@2.71.0(ws@8.23.1))':
+  '@deltachat/stdio-rpc-server@2.72.0(@deltachat/jsonrpc-client@2.72.0(ws@8.23.1))':
     dependencies:
-      '@deltachat/jsonrpc-client': 2.71.0(ws@8.23.1)
+      '@deltachat/jsonrpc-client': 2.72.0(ws@8.23.1)
     optionalDependencies:
-      '@deltachat/stdio-rpc-server-android-arm': 2.71.0
-      '@deltachat/stdio-rpc-server-android-arm64': 2.71.0
-      '@deltachat/stdio-rpc-server-darwin-arm64': 2.71.0
-      '@deltachat/stdio-rpc-server-darwin-x64': 2.71.0
-      '@deltachat/stdio-rpc-server-linux-arm': 2.71.0
-      '@deltachat/stdio-rpc-server-linux-arm64': 2.71.0
-      '@deltachat/stdio-rpc-server-linux-ia32': 2.71.0
-      '@deltachat/stdio-rpc-server-linux-x64': 2.71.0
-      '@deltachat/stdio-rpc-server-win32-ia32': 2.71.0
-      '@deltachat/stdio-rpc-server-win32-x64': 2.71.0
+      '@deltachat/stdio-rpc-server-android-arm': 2.72.0
+      '@deltachat/stdio-rpc-server-android-arm64': 2.72.0
+      '@deltachat/stdio-rpc-server-darwin-arm64': 2.72.0
+      '@deltachat/stdio-rpc-server-darwin-x64': 2.72.0
+      '@deltachat/stdio-rpc-server-linux-arm': 2.72.0
+      '@deltachat/stdio-rpc-server-linux-arm64': 2.72.0
+      '@deltachat/stdio-rpc-server-linux-ia32': 2.72.0
+      '@deltachat/stdio-rpc-server-linux-x64': 2.72.0
+      '@deltachat/stdio-rpc-server-win32-ia32': 2.72.0
+      '@deltachat/stdio-rpc-server-win32-x64': 2.72.0
 
   '@deltachat/tiny-emitter@3.0.0': {}
 
