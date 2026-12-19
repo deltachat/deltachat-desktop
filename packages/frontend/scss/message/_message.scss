@@ -220,8 +220,6 @@ $info-text-max-width: 400px;
   }
 
   .download {
-    overflow-wrap: break-word;
-
     span.failed {
       color: var(--colorDanger);
       font-weight: bold;
