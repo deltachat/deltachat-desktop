@@ -1064,33 +1064,6 @@ export default function Message(props: {
 
   const { downloadState } = message
 
-  let downloadSection: React.JSX.Element | null = null
-  if (downloadState !== 'Done') {
-    downloadSection = (
-      <div className={'download'}>
-        {downloadState == 'Failure' && (
-          <span key='fail' className={'failed'}>
-            {tx('download_failed')}
-          </span>
-        )}
-        {downloadState == 'InProgress' && (
-          <span key='downloading'>{tx('downloading')}</span>
-        )}
-        {(downloadState == 'Failure' || downloadState === 'Available') && (
-          <button
-            type='button'
-            onClick={() =>
-              BackendRemote.rpc.downloadFullMessage(accountId, message.id)
-            }
-            tabIndex={tabindexForInteractiveContents}
-          >
-            {tx('download')}
-          </button>
-        )}
-      </div>
-    )
-  }
-
   /** Whether to show author name and avatar */
   const showAuthor =
     conversationType.hasMultipleParticipants ||
@@ -1224,7 +1197,30 @@ export default function Message(props: {
               {tx('show_full_message')}
             </button>
           )}
-          {downloadSection}
+          {downloadState !== 'Done' && (
+            <div className={'download'}>
+              {downloadState == 'Failure' && (
+                <span key='fail' className={'failed'}>
+                  {tx('download_failed')}
+                </span>
+              )}
+              {downloadState == 'InProgress' && (
+                <span key='downloading'>{tx('downloading')}</span>
+              )}
+              {(downloadState == 'Failure' ||
+                downloadState === 'Available') && (
+                <button
+                  type='button'
+                  onClick={() =>
+                    BackendRemote.rpc.downloadFullMessage(accountId, message.id)
+                  }
+                  tabIndex={tabindexForInteractiveContents}
+                >
+                  {tx('download')}
+                </button>
+              )}
+            </div>
+          )}
           <footer
             className={classNames(styles.messageFooter, {
               [styles.onlyMedia]: isWithoutText,
