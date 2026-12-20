@@ -52,6 +52,7 @@ See [Fediverse Thread](https://fosstodon.org/@treefit/113578409177635057) and
   - [Install ](#install-)
     - [Linux ](#linux-)
       - [Flatpak ](#flatpak-)
+      - [Debian and Ubuntu ](#debian-and-ubuntu-)
       - [Arch Linux ](#arch-linux-)
     - [Mac OS ](#mac-os-)
       - [Homebrew](#homebrew)
@@ -86,6 +87,24 @@ repository](https://github.com/flathub/chat.delta.desktop). However, a
 pre-built binary can be downloaded and installed from
 [`Flathub`](https://flathub.org/apps/details/chat.delta.desktop) which
 also has a setup guide for many Linux platforms.
+
+#### Debian and Ubuntu <a id="debian"></a>
+
+Requires Debian 12, Ubuntu 22.04 or newer.
+
+Download the `.deb` file from <https://get.delta.chat> and install it:
+
+```sh
+sudo apt install ./deltachat-desktop_<version>_<arch>.deb
+```
+
+This also adds the Delta Chat apt repository
+(`/etc/apt/sources.list.d/deltachat-desktop.sources`), so you get updates
+together with your other system updates. If you don't want that, delete the
+file. Package updates don't add it again without asking.
+
+`apt remove` keeps the repository, use `sudo apt purge deltachat-desktop` to
+remove it as well.
 
 #### Arch Linux <a id="arch-linux"></a>
 
