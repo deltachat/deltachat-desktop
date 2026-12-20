@@ -76,7 +76,7 @@
     "@webxdc/types": "catalog:",
     "application-config": "^3.0.0",
     "debounce": "^1.2.0",
-    "electron": "^45.7.0",
+    "electron": "^45.8.1",
     "electron-builder": "^26.15.7",
     "esbuild": "^0.28.1",
     "rc": "^1.2.8",
