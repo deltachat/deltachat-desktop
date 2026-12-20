@@ -69,6 +69,7 @@ import ForwardMessage from '../dialogs/ForwardMessage'
 import MessageDetail from '../dialogs/MessageDetail/MessageDetail'
 import ConfirmDeleteMessageDialog from '../dialogs/ConfirmDeleteMessage'
 import AlertDialog from '../dialogs/AlertDialog'
+import ConfirmationDialog from '../dialogs/ConfirmationDialog'
 import { unknownErrorToString } from '@deltachat-desktop/shared/unknownErrorToString'
 import { openMapWebxdc } from '../../system-integration/webxdc'
 import { DesktopSettingsStoreInstance } from '../../stores/settings'
@@ -1242,16 +1243,44 @@ export default function Message(props: {
               timestamp={message.timestamp * 1000}
               isSavedMessage={isOrHasSavedMessage}
               isPinned={message.isPinned}
-              onClickError={() =>
-                openDialog(AlertDialog, {
-                  message: message.error
-                    ? tx('error_x', message.error)
-                    : tx('ok'),
-                  dialogComponentProps: {
-                    width: 600,
+              onClickError={() => {
+                if (!message.error) {
+                  return
+                }
+                const errorText = tx('error_x', message.error)
+                if (status !== 'error' || !isMessageResendable(message, chat)) {
+                  openDialog(AlertDialog, {
+                    message: errorText,
+                    dialogComponentProps: {
+                      width: 600,
+                    },
+                  })
+                  return
+                }
+                openDialog(ConfirmationDialog, {
+                  message: errorText,
+                  cancelLabel: tx('close'),
+                  confirmLabel: tx('resend'),
+                  cb: async yes => {
+                    if (!yes) {
+                      return
+                    }
+                    try {
+                      await BackendRemote.rpc.resendMessages(accountId, [
+                        message.id,
+                      ])
+                    } catch (error) {
+                      openDialog(AlertDialog, {
+                        message: tx(
+                          'error_x',
+                          'could not resend message: ' +
+                            unknownErrorToString(error)
+                        ),
+                      })
+                    }
                   },
                 })
-              }
+              }}
               viewType={message.viewType}
               chatType={chat.chatType}
               tabindexForInteractiveContents={tabindexForInteractiveContents}

@@ -32,10 +32,17 @@ who has the same address `bob@example.org` as the address-contact 'Bob Legacy':
   'Incoming from Bob in the encrypted group'
   and 'Second outgoing to the encrypted group'
 
+Both 1:1 chats additionally contain an outgoing message that failed to send
+with the error 'Number of retries exceeded the limit.':
+'Failed to Bob' in the chat with 'Bob Legacy'
+and 'Failed to encrypted Bob' in the chat with 'Bob Encrypted'.
+
 The key of 'Bob Encrypted' was taken from the vCard of a second, unconnected profile.
 
 The mailing list and all incoming messages were inserted into the database directly,
 as they are only created by incoming mails.
+The failed messages were inserted directly as copies of the first outgoing message
+of their chat, as a failure can't be provoked without a working relay.
 Their `mime_in_reply_to` and `mime_references` were set like for received mails,
 otherwise core fails to send a reply to their chat.
 Importing the backup with a newer core migrates the unencrypted chats to read-only ones,

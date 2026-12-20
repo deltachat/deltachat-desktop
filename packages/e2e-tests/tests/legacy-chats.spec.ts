@@ -245,6 +245,46 @@ for (const { chatName, texts, canResend } of selectedOwnMessages) {
   })
 }
 
+const getMessageItem = (text: string) =>
+  page
+    .getByRole('list', { name: 'Messages' })
+    .getByRole('listitem')
+    .filter({ has: page.getByText(text, { exact: true }) })
+
+test('failed message in legacy chat offers no resend in error dialog', async () => {
+  await selectChat(page, legacySingleChat)
+  await getMessageItem('Failed to Bob')
+    .getByRole('button', { name: 'Message Info' })
+    .click()
+
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toContainText(
+    'Error: Number of retries exceeded the limit.'
+  )
+  await expect(dialog.getByRole('button', { name: 'Resend' })).toHaveCount(0)
+  await dialog.getByRole('button', { name: 'OK' }).click()
+  await expect(dialog).not.toBeVisible()
+})
+
+test('failed message in encrypted chat can be resent from error dialog', async () => {
+  await selectChat(page, encryptedSingleChat)
+  const message = getMessageItem('Failed to encrypted Bob')
+  await message.getByRole('button', { name: 'Message Info' }).click()
+
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toContainText(
+    'Error: Number of retries exceeded the limit.'
+  )
+  await dialog.getByRole('button', { name: 'Resend' }).click()
+  await expect(dialog).not.toBeVisible()
+
+  // The profile can't connect, so the message stays in "sending"
+  await expect(
+    message.getByRole('button', { name: 'Message Info' })
+  ).toHaveCount(0)
+  await expect(message.getByText('Delivery status: Sending')).toBeAttached()
+})
+
 test('private reply to a sender without key is refused', async () => {
   await selectChat(page, legacyGroup)
   await page
