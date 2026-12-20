@@ -74,15 +74,28 @@ export function MediaPlayerMutexProvider({
 }: React.PropsWithChildren<{}>) {
   const [currentSrc, setCurrentSrc] = useState<string | null>(null)
 
-  const setSrcAndPlay = useCallback((newSrc: string | null) => {
-    setCurrentSrc(newSrc)
+  const setSrcAndPlay = useCallback(
+    (newSrc: string | null, startFrom?: HTMLMediaElement) => {
+      setCurrentSrc(newSrc)
 
-    const newSrcStr = newSrc ?? ''
-    if (audioEl.getAttribute('src') !== newSrcStr) {
-      audioEl.src = newSrcStr
-    }
-    audioEl.play()
-  }, [])
+      const newSrcStr = newSrc ?? ''
+      if (audioEl.getAttribute('src') !== newSrcStr) {
+        audioEl.src = newSrcStr
+        if (startFrom != null) {
+          // While a player is not the current one, its seeking
+          // and playback rate changes are not synced to `audioEl`,
+          // so take them over now, or else the player would get reset
+          // to `audioEl`'s state.
+          // These have to be set after `src`, because loading a new `src`
+          // resets them.
+          audioEl.currentTime = startFrom.currentTime
+          audioEl.playbackRate = startFrom.playbackRate
+        }
+      }
+      audioEl.play()
+    },
+    []
+  )
 
   return (
     <MediaPlayerMutexContext.Provider
@@ -97,7 +110,8 @@ export function MediaPlayerMutexProvider({
           // `getAttribute('src')` returns the value that was provided
           // to the setter, which is what we should always be using
           // for comparisons.
-          onPlay: e => setSrcAndPlay(e.currentTarget.getAttribute('src')),
+          onPlay: e =>
+            setSrcAndPlay(e.currentTarget.getAttribute('src'), e.currentTarget),
           onPause: e => {
             if (e.currentTarget.getAttribute('src') !== currentSrc) {
               return
@@ -132,7 +146,7 @@ export function MediaPlayerMutexProvider({
             audioEl.muted = e.currentTarget.muted
           },
         },
-        play: setSrcAndPlay,
+        play: src => setSrcAndPlay(src),
         stop: useCallback(() => {
           setCurrentSrc(null)
           audioEl.src = ''

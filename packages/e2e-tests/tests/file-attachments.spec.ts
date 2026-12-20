@@ -19,6 +19,7 @@ import {
  * - Send file attachment (zip)
  * - Send contact as vCard
  * - Play audio in the global player and jump to its message
+ * - Keep position and speed set on an audio player before playing it
  */
 
 test.describe.configure({
@@ -326,6 +327,55 @@ test('global audio player shows sender and jumps to message', async () => {
   await expect(
     page.locator('.message.incoming').last().locator('audio')
   ).toBeInViewport()
+
+  await globalPlayer.getByRole('button', { name: 'Close' }).click()
+  await expect(globalPlayer).toBeHidden()
+})
+
+test('audio player keeps position and speed set before playing', async () => {
+  const userA = getUser(0, existingProfiles)
+  const userB = getUser(1, existingProfiles)
+
+  await switchToProfile(page, userA.id)
+  await page
+    .locator('.chat-list .chat-list-item')
+    .filter({ hasText: userB.name })
+    .click()
+
+  const fileChooserPromise = page.waitForEvent('filechooser')
+  await page.getByTestId('open-attachment-menu').click()
+  await page.getByRole('menuitem', { name: 'File' }).click()
+  const fileChooser = await fileChooserPromise
+  await fileChooser.setFiles(audioPath)
+  await expect(page.locator('.attachment-quote-section')).toBeVisible()
+  await page.locator('button.send-button').click()
+  const messageAudio = page.locator('.message.outgoing').last().locator('audio')
+  await expect(messageAudio).toBeAttached()
+
+  // The fixture is 10 seconds long.
+  await messageAudio.evaluate(async (el: HTMLAudioElement) => {
+    if (el.readyState < HTMLMediaElement.HAVE_METADATA) {
+      await new Promise(r =>
+        el.addEventListener('loadedmetadata', r, { once: true })
+      )
+    }
+    el.currentTime = 4
+    el.playbackRate = 1.5
+    void el.play()
+  })
+
+  const globalPlayer = page.getByRole('region', { name: 'Audio' })
+  const globalAudio = globalPlayer.locator('audio')
+  await expect(globalAudio).toBeAttached()
+
+  for (const audio of [globalAudio, messageAudio]) {
+    await expect
+      .poll(() => audio.evaluate((el: HTMLAudioElement) => el.playbackRate))
+      .toBe(1.5)
+    await expect
+      .poll(() => audio.evaluate((el: HTMLAudioElement) => el.currentTime))
+      .toBeGreaterThanOrEqual(4)
+  }
 
   await globalPlayer.getByRole('button', { name: 'Close' }).click()
   await expect(globalPlayer).toBeHidden()
