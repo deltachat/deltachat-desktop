@@ -8,6 +8,39 @@
   --globalBackground: var(--qr-dialog-background);
 }
 
+.tabPanels {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  position: relative;
+}
+
+.tabPanel {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.hiddenTabPanel {
+  visibility: hidden;
+}
+
+.overlayTabPanel {
+  inset: 0;
+  position: absolute;
+}
+
+// When the scanner has more height than it needs
+// (e.g. in the QR dialog, where the "show" tab defines the height),
+// center the camera view vertically.
+.scanQrBody {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
 // Ensure that the QR code image is always shown in full,
 // and doesn't cause scroll.
 .showQrBody {
