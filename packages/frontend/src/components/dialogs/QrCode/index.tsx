@@ -89,20 +89,28 @@ export default function QrCode({
           {tx('qrscan_title')}
         </button>
       </div>
-      {showQrCode && (
-        <QrCodeShowQrInner
-          description={
-            displaynameFetch?.loading
-              ? ''
-              : tx('qrshow_join_contact_hint', [selfName])
-          }
-          qrCode={qrCode}
-          onClose={onClose}
-        />
-      )}
-      {!showQrCode && (
-        <QrCodeScanQrInner onClose={onClose} scanContext={scanContext} />
-      )}
+      <div className={styles.tabPanels}>
+        <div
+          className={classNames(styles.tabPanel, {
+            [styles.hiddenTabPanel]: !showQrCode,
+          })}
+        >
+          <QrCodeShowQrInner
+            description={
+              displaynameFetch?.loading
+                ? ''
+                : tx('qrshow_join_contact_hint', [selfName])
+            }
+            qrCode={qrCode}
+            onClose={onClose}
+          />
+        </div>
+        {!showQrCode && (
+          <div className={classNames(styles.tabPanel, styles.overlayTabPanel)}>
+            <QrCodeScanQrInner onClose={onClose} scanContext={scanContext} />
+          </div>
+        )}
+      </div>
     </Dialog>
   )
 }
@@ -298,7 +306,7 @@ export function QrCodeScanQrInner({
 
   return (
     <>
-      <DialogBody>
+      <DialogBody className={styles.scanQrBody}>
         <QrReader
           onScanSuccess={handleScan}
           onError={handleError}
