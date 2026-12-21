@@ -75,8 +75,6 @@ export async function updateCoreStrings() {
     [C.DC_STR_SECURE_JOIN_STARTED]: tx('secure_join_started'),
     [C.DC_STR_SECUREJOIN_WAIT]: tx('secure_join_wait'),
     [C.DC_STR_SECURE_JOIN_REPLIES]: tx('secure_join_replies'),
-    [C.DC_STR_SETUP_CONTACT_QR_DESC]: tx('qrshow_join_contact_hint'),
-    [C.DC_STR_SECURE_JOIN_GROUP_QR_DESC]: tx('qrshow_join_group_hint'),
     [C.DC_STR_NOT_CONNECTED]: tx('connectivity_not_connected'),
     [C.DC_STR_GROUP_NAME_CHANGED_BY_YOU]: tx('group_name_changed_by_you'),
     [C.DC_STR_GROUP_NAME_CHANGED_BY_OTHER]: tx('group_name_changed_by_other'),
@@ -153,7 +151,6 @@ export async function updateCoreStrings() {
     [C.DC_STR_CHAT_PROTECTION_ENABLED]: tx(
       'chat_protection_enabled_tap_to_learn_more'
     ),
-    [C.DC_STR_BACKUP_TRANSFER_QR]: tx('multidevice_qr_subtitle'),
     [C.DC_STR_BACKUP_TRANSFER_MSG_BODY]: tx(
       'multidevice_transfer_done_devicemsg'
     ),
@@ -171,7 +168,6 @@ export async function updateCoreStrings() {
     [C.DC_STR_INCOMING_VIDEO_CALL]: tx('video_call'),
     [C.DC_STR_OUTGOING_VIDEO_CALL]: tx('video_call'),
     [C.DC_STR_MISSED_CALL]: tx('missed_call'),
-    [C.DC_STR_SECURE_JOIN_CHANNEL_QR_DESC]: tx('qrshow_join_channel_hint'),
     [C.DC_STR_MSG_YOU_JOINED_CHANNEL]: tx('you_joined_the_channel'),
     [C.DC_STR_REMOVE_MEMBER]: tx('member_x_removed'),
     [C.DC_STR_SECURE_JOIN_CHANNEL_STARTED]: tx('secure_join_channel_started'),
