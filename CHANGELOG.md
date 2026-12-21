@@ -2,6 +2,52 @@
 
 All notable changes to this project will be documented in this file.
 
+<a id="2_72_0"></a>
+## [2.72.0] - 2026-12-21
+
+### Removed
+
+- All stuff related to unencrypted chats and messages (!!) ([#7027](https://github.com/deltachat/deltachat-desktop/issues/7027))
+- Unencrypted chats and groups will be kept as readonly
+
+### Added
+
+- Screensharing for calls ([#6970](https://github.com/deltachat/deltachat-desktop/issues/6970))
+- Add new emojis to emoji-mart ([#6984](https://github.com/deltachat/deltachat-desktop/issues/6984))
+- Enable multiple profiles backups
+- Enter key sends messages by default ([#7008](https://github.com/deltachat/deltachat-desktop/issues/7008))
+- Add language selector to settings dialog ([#6996](https://github.com/deltachat/deltachat-desktop/issues/6996))
+- Add "Mark as Read" to notifications
+- Show the senders name on global audio player ([#6998](https://github.com/deltachat/deltachat-desktop/issues/6998))
+- MacOS: enable Writing Tools etc in ctx menu
+- Use new icons for gallery & apps ([#7019](https://github.com/deltachat/deltachat-desktop/issues/7019))
+- New chat card ([#7023](https://github.com/deltachat/deltachat-desktop/issues/7023))
+
+### Fixed
+
+- Remove notifications from notification center more reliably ([#6959](https://github.com/deltachat/deltachat-desktop/issues/6959))
+- Show correct app name in MS store ([#6979](https://github.com/deltachat/deltachat-desktop/issues/6979))
+- Start minimized on autostart for win appx ([#6980](https://github.com/deltachat/deltachat-desktop/issues/6980))
+- Save draft before quit ([#6993](https://github.com/deltachat/deltachat-desktop/issues/6993))
+- Don't get stuck when removing a profile fails ([#7009](https://github.com/deltachat/deltachat-desktop/issues/7009))
+- Avoid unneccessary update device message ([#7029](https://github.com/deltachat/deltachat-desktop/issues/7029))
+- Adapt text direction to existing text if available ([#7034](https://github.com/deltachat/deltachat-desktop/issues/7034))
+- Keep audio position set on an inactive audio message ([#7054](https://github.com/deltachat/deltachat-desktop/issues/7054))
+
+### Miscellaneous Tasks
+
+- Upgrade to core 2.72.0 ([#7050](https://github.com/deltachat/deltachat-desktop/issues/7050))
+- Bump electron from 45.7.0 to 45.8.1 ([#7055](https://github.com/deltachat/deltachat-desktop/issues/7055))
+- Use inline key for .deb packages ([#7020](https://github.com/deltachat/deltachat-desktop/issues/7020))
+
+### Other
+
+- Move buttons around in onboarding
+- Improve sharing invite links ([#7041](https://github.com/deltachat/deltachat-desktop/issues/7041))
+- add forwarding and email to share dialog
+- also allow 'system share' on macOS
+- Update local help ([#7052](https://github.com/deltachat/deltachat-desktop/issues/7052))
+
 <a id="2_69_2"></a>
 ## [2.69.2] - 2026-12-01
 
@@ -4440,7 +4486,8 @@ This section is only relevant to contributors.
 **Historical Note 2** We removed the older changelog, you can look at the git history to get it. (version numbers made hallmark crazy)
 
 
-[unreleased]: https://github.com/deltachat/deltachat-desktop/compare/v2.69.2...HEAD
+[unreleased]: https://github.com/deltachat/deltachat-desktop/compare/v2.72.0...HEAD
+[2.72.0]: https://github.com/deltachat/deltachat-desktop/compare/v2.69.1...v2.72.0
 [2.69.2]: https://github.com/deltachat/deltachat-desktop/compare/v2.69.1...v2.69.2
 [2.69.1]: https://github.com/deltachat/deltachat-desktop/compare/v2.69.0...v2.69.1
 [2.69.0]: https://github.com/deltachat/deltachat-desktop/compare/v2.65.0...v2.69.0
