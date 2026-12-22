@@ -147,6 +147,7 @@ The actual Webxdc app runs in a sandboxed environment:
 2. **Session Isolation**: Apps have separate storage, cookies and cache (per account)
 3. **Context Isolation**: Preload script runs in isolated context
 4. **CSP Enforcement**: Strict Content Security Policy on all responses
+5. **Connection Allowlist**: `Connection-Allowlist: (response-origin)` on all responses
 
 ### Permission Model
 
@@ -172,7 +173,12 @@ const CSP =
 
 ## Real-time Communication
 
-WebRTC is disabled by setting `WebRTCIPHandlingPolicy` to `disable_non_proxied_udp` for each BrowserWindow. This should force any WebRTC request to use the dummy proxy provided in [webxdc.ts](../packages/target-electron/src/deltachat/webxdc.ts#L123) (see comments [here](../packages/target-electron/src/deltachat/webxdc.ts#L325))
+WebRTC is blocked on two levels:
+
+- Every response of the `webxdc://` protocol carries a [`Connection-Allowlist`](https://w3c.github.io/connection-allowlists/) header that only allows connections to the app's own origin. Its default `webrtc=block` makes Chromium refuse all STUN/TURN/ICE connections, also in iframes and workers. The CSP `webrtc 'block'` directive is ignored by Chromium.
+- `WebRTCIPHandlingPolicy` is set to `disable_non_proxied_udp` for each BrowserWindow. This forces any WebRTC request to use the dummy proxy provided in [webxdc.ts](../packages/target-electron/src/deltachat/webxdc.ts) and also hides host ICE candidates (local IP addresses), which the connection allowlist doesn't.
+
+Note that with the connection allowlist active, creating an `RTCPeerConnection` inside an iframe makes Electron terminate the app's renderer process (`No binder found for interface network.mojom.MdnsResponder`). No connection is made in that case.
 
 Webxdc apps can communicate in real-time through:
 
@@ -218,7 +224,7 @@ Currently only the integrated maps.xdc has access to internet (to get map data f
 
 ### Security Considerations
 
-- Always use `makeResponse()` to ensure CSP headers are set
+- Always use `makeResponse()` to ensure CSP and Connection-Allowlist headers are set
 - Validate all user input from Webxdc apps
 - Be cautious with new permission grants
 
