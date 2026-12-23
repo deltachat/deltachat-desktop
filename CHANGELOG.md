@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+<a id="2_73_1"></a>
+## [2.73.1] - 2026-12-23
+
+### Fixed
+
+- Disable old apt entries for our repository on .deb install to avoid apt being broken ([#7063](https://github.com/deltachat/deltachat-desktop/issues/7063))
+
 <a id="2_73_0"></a>
 ## [2.73.0] - 2026-12-21
 
@@ -4492,7 +4499,8 @@ This section is only relevant to contributors.
 **Historical Note 2** We removed the older changelog, you can look at the git history to get it. (version numbers made hallmark crazy)
 
 
-[unreleased]: https://github.com/deltachat/deltachat-desktop/compare/v2.73.0...HEAD
+[unreleased]: https://github.com/deltachat/deltachat-desktop/compare/v2.73.1...HEAD
+[2.73.1]: https://github.com/deltachat/deltachat-desktop/compare/v2.73.0...v2.73.1
 [2.73.0]: https://github.com/deltachat/deltachat-desktop/compare/v2.69.1...v2.73.0
 [2.69.2]: https://github.com/deltachat/deltachat-desktop/compare/v2.69.1...v2.69.2
 [2.69.1]: https://github.com/deltachat/deltachat-desktop/compare/v2.69.0...v2.69.1
