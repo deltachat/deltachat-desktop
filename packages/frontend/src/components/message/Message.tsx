@@ -1043,7 +1043,7 @@ export default function Message(props: {
     ? true
     : !!message.savedMessageId
 
-  let content = (
+  const content = (
     <div dir='auto' className='text'>
       {text !== null ? (
         <MessageBody
@@ -1063,33 +1063,6 @@ export default function Message(props: {
   )
 
   const { downloadState } = message
-
-  if (downloadState !== 'Done') {
-    content = (
-      <div className={'download'}>
-        {text} {'- '}
-        {downloadState == 'Failure' && (
-          <span key='fail' className={'failed'}>
-            {tx('download_failed')}
-          </span>
-        )}
-        {downloadState == 'InProgress' && (
-          <span key='downloading'>{tx('downloading')}</span>
-        )}
-        {(downloadState == 'Failure' || downloadState === 'Available') && (
-          <button
-            type='button'
-            onClick={() =>
-              BackendRemote.rpc.downloadFullMessage(accountId, message.id)
-            }
-            tabIndex={tabindexForInteractiveContents}
-          >
-            {tx('download')}
-          </button>
-        )}
-      </div>
-    )
-  }
 
   /** Whether to show author name and avatar */
   const showAuthor =
@@ -1223,6 +1196,30 @@ export default function Message(props: {
             >
               {tx('show_full_message')}
             </button>
+          )}
+          {downloadState !== 'Done' && (
+            <div className={'download'}>
+              {downloadState == 'Failure' && (
+                <span key='fail' className={'failed'}>
+                  {tx('download_failed')}
+                </span>
+              )}
+              {downloadState == 'InProgress' && (
+                <span key='downloading'>{tx('downloading')}</span>
+              )}
+              {(downloadState == 'Failure' ||
+                downloadState === 'Available') && (
+                <button
+                  type='button'
+                  onClick={() =>
+                    BackendRemote.rpc.downloadFullMessage(accountId, message.id)
+                  }
+                  tabIndex={tabindexForInteractiveContents}
+                >
+                  {tx('download')}
+                </button>
+              )}
+            </div>
           )}
           <footer
             className={classNames(styles.messageFooter, {
