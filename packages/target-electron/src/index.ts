@@ -459,8 +459,40 @@ app.on('web-contents-created', (_ev, contents) => {
       | undefined
 
     let linkClickDialogIsOpen = false
-    let userCancelledDialogAtLeastOnce = false
-    let preventOpeningLinkClickDialogs = false
+
+    // Emulates Chromium's "transient user activation"
+    // (https://html.spec.whatwg.org/multipage/interaction.html#tracking-user-activation),
+    // which Electron does not expose for navigations or `window.open()`.
+    // `input-event` only fires for real input that the browser process
+    // dispatches to the page, so the app can't fake it
+    // with `dispatchEvent()`, `link.click()` and the like.
+    // Clicks on the buttons of our native "Open link?" dialog
+    // don't reach the page, so they don't count as user input.
+    const USER_ACTIVATION_DURATION_MS = 5000
+    let lastUserInputAt = 0
+    let userActivationConsumedAt = 0
+    contents.on('input-event', (_ev, input) => {
+      switch (input.type) {
+        case 'mouseDown':
+        case 'rawKeyDown':
+        case 'keyDown':
+        case 'gestureTap':
+          lastUserInputAt = Date.now()
+      }
+    })
+    /**
+     * Returns `true` if there has been user input in the app recently,
+     * and marks that input as used up, so that each user input
+     * results in at most one link handling.
+     */
+    const consumeUserActivation = (): boolean => {
+      const now = Date.now()
+      const isActive =
+        lastUserInputAt > userActivationConsumedAt &&
+        now - lastUserInputAt < USER_ACTIVATION_DURATION_MS
+      userActivationConsumedAt = now
+      return isActive
+    }
 
     const webxdcOpenUrl = async (url: string) => {
       const win = BrowserWindow.fromWebContents(contents)
@@ -478,29 +510,13 @@ app.on('web-contents-created', (_ev, contents) => {
         return
       }
 
-      if (shouldHandleLinkInMainApp(url)) {
-        // handle mailto in dc, without any prompt.
-        // Note that such links can also lead to exfiltration,
-        // however this has been regarded as acceptable,
-        // given that the network activity only happens after another dialog:
-        // https://github.com/deltachat/deltachat-desktop/issues/5785#issuecomment-3598142182.
-        open_url(url)
-        mainWindow.window?.show()
-        return
-      }
-
-      // Note that the app could just `setInterval(() => link.click(), 1)`,
-      // i.e. the user clicking a link is not the only way
-      // to get this code to execute.
-      //
-      // The following basically implements `safeDialogs`:
-      // https://www.electronjs.org/docs/latest/api/browser-window.
-      // Note that here we could have also utilized
-      // the native Electron `safeDialogs` directly,
-      // e.g. with `executeJavaScriptInIsolatedWorld('confirm("open link?")')`.
-      //
-      // TODO fix: we should probably also disallow opening this dialog
-      // if there is no "user gesture" that caused the event.
+      // Without this the app could just `setInterval(() => link.click(), 1)`
+      // and show the user one dialog after the other
+      // until they give up and press "Open",
+      // leading to exfiltration, phishing or whatever, i.e.
+      // this is not only about annoying spam.
+      // This also applies to links that are handled in the main app,
+      // e.g. invite links, which open a dialog in the main window.
       if (linkClickDialogIsOpen) {
         // This is important because otherwise a malicious app
         // can make the machine unusable until reboot.
@@ -509,14 +525,21 @@ app.on('web-contents-created', (_ev, contents) => {
         )
         return
       }
-      if (preventOpeningLinkClickDialogs) {
-        // This is important, because otherwise the app could spam the user
-        // until they give up and press "Open",
-        // leading to exfiltration, phishing or whatever, i.e.
-        // this is not only about annoying spam.
-        log.info(
-          'Prevented WebXDC app from opening "Open link?" dialog, as requested by user'
+      if (!consumeUserActivation()) {
+        log.warn(
+          'WebXDC link click or navigation triggered without recent user input, ignoring'
         )
+        return
+      }
+
+      if (shouldHandleLinkInMainApp(url)) {
+        // handle mailto in dc, without any prompt.
+        // Note that such links can also lead to exfiltration,
+        // however this has been regarded as acceptable,
+        // given that the network activity only happens after another dialog:
+        // https://github.com/deltachat/deltachat-desktop/issues/5785#issuecomment-3598142182.
+        open_url(url)
+        mainWindow.window?.show()
         return
       }
 
@@ -543,7 +566,7 @@ app.on('web-contents-created', (_ev, contents) => {
       // so let's not be overly smart.
 
       linkClickDialogIsOpen = true
-      const { response, checkboxChecked } = await dialog.showMessageBox(win, {
+      const { response } = await dialog.showMessageBox(win, {
         title: tx('open_url_confirmation'),
         // TODO this truncates links that are really long.
         message: tx('open_url_confirmation') + '\n\n' + asciiUrl,
@@ -553,19 +576,17 @@ app.on('web-contents-created', (_ev, contents) => {
           tx('global_menu_edit_copy_desktop'),
           tx('open'),
         ],
-        checkboxLabel: userCancelledDialogAtLeastOnce
-          ? tx('prevent_dialog_spam_checkbox')
-          : undefined,
         defaultId: 0,
         cancelId: 0,
       })
       linkClickDialogIsOpen = false
-
-      preventOpeningLinkClickDialogs = checkboxChecked
+      // Input that reached the app while the dialog was open
+      // (e.g. if the platform does not make it modal)
+      // must not allow opening the next dialog.
+      consumeUserActivation()
 
       switch (response) {
         case 0:
-          userCancelledDialogAtLeastOnce = true
           return
         case 1: {
           await clipboard.writeText(asciiUrl)
