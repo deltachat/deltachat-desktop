@@ -1,3 +1,4 @@
+diff --git a/dist/main.js b/dist/main.js
 --- a/dist/main.js
 +++ b/dist/main.js
 @@ -580,6 +580,10 @@
@@ -22,6 +23,7 @@
      }
      let categoryIndex = $47b4a70d4572a3b3$export$2d0294657ab35f1b.categories.length;
      let resetSearchIndex = false;
+diff --git a/dist/module.js b/dist/module.js
 --- a/dist/module.js
 +++ b/dist/module.js
 @@ -565,6 +565,10 @@
