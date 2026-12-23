@@ -250,6 +250,10 @@ if (!previewBuild) {
   // read any package source, which breaks apt for the whole system.
   //@ts-ignore
   build.deb.depends.push('apt (>= 2.3.10)')
+  // postinst disables other entries for our repository (e.g. from older
+  // install instructions): with a different Signed-By, apt refuses all sources
+  //@ts-ignore
+  build.deb.afterInstall = join(__dirname, 'deb/after-install.tpl')
 }
 
 build['win'] = {
