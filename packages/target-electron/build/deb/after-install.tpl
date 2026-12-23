@@ -62,21 +62,34 @@ if apparmor_status --enabled > /dev/null 2>&1; then
   fi
 fi
 
-# Other entries for our apt repository, e.g. from older install instructions,
-# make apt refuse all package sources together with ours (different Signed-By).
-# Disable them, as long as ours is in place (the user may have deleted it).
+# Earlier manual install instructions added our apt repository as
+# deltachat.list or deltachat.sources, with the key in a separate file. Such an
+# entry makes apt refuse all package sources together with ours (different
+# Signed-By). Disable it, as long as ours is in place (the user may have
+# deleted it). Other files are left alone, they may contain other repositories.
 APT_SOURCES='/etc/apt/sources.list.d/deltachat-desktop.sources'
 if [ "$1" = configure ] && [ -f "$APT_SOURCES" ]; then
-  for f in /etc/apt/sources.list /etc/apt/sources.list.d/*.list; do
-    if [ -f "$f" ] && grep -Eq '^[[:space:]]*deb.*download\.delta\.chat/desktop' "$f"; then
-      # keeps a backup as .dpkg-bak, which apt ignores
-      sed -i.dpkg-bak -E "s|^([[:space:]]*deb.*download\.delta\.chat/desktop)|# disabled, replaced by $APT_SOURCES: \1|" "$f" || true
-    fi
-  done
-  for f in /etc/apt/sources.list.d/*.sources; do
-    if [ "$f" != "$APT_SOURCES" ] && [ -f "$f" ] && grep -Eq '^URIs:.*download\.delta\.chat/desktop' "$f"; then
-      # apt ignores files ending with .disabled
-      mv "$f" "$f.disabled" || true
-    fi
-  done
+  f='/etc/apt/sources.list.d/deltachat.list'
+  if [ -f "$f" ] && grep -Eq '^[[:space:]]*deb.*download\.delta\.chat/desktop' "$f"; then
+    # keeps a backup as .dpkg-bak, which apt ignores
+    sed -i.dpkg-bak -E "s|^([[:space:]]*deb.*download\.delta\.chat/desktop)|# disabled, replaced by $APT_SOURCES: \1|" "$f" || true
+  fi
+  f='/etc/apt/sources.list.d/deltachat.sources'
+  # deb822: field names are case-insensitive, values can continue on
+  # lines starting with whitespace
+  if [ -f "$f" ] && awk '
+    /^#/ { next }
+    /^[ \t]/ { if (field == "uris" && tolower($0) ~ /download\.delta\.chat\/desktop/) found = 1; next }
+    /^[^ \t:]+:/ {
+      i = index($0, ":")
+      field = tolower(substr($0, 1, i - 1))
+      if (field == "uris" && tolower(substr($0, i + 1)) ~ /download\.delta\.chat\/desktop/) found = 1
+      next
+    }
+    { field = "" }
+    END { exit !found }
+  ' "$f"; then
+    # apt ignores files ending with .disabled
+    mv "$f" "$f.disabled" || true
+  fi
 fi
