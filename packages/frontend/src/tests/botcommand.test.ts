@@ -238,4 +238,90 @@ describe('parseElements functionality', () => {
       }
     })
   })
+
+  it('should not linkify parts of words with underscores', () => {
+    const testCases = [
+      'dns_resolver.rs:35',
+      'see dns_resolver.rs:35 for details',
+      'src/dns_resolver.rs',
+      'my_dns__resolver.rs',
+      'example.com_foo',
+      'example.com__foo.org',
+    ]
+
+    for (const text of testCases) {
+      const elements = parseElements(text)
+      expect(
+        elements.filter(el => el.t !== 'text'),
+        text
+      ).to.have.length(0)
+      expect(elements.map(el => el.v).join('')).to.equal(text)
+    }
+  })
+
+  it('should still linkify URLs and emails next to or with underscores', () => {
+    const testCases = [
+      { text: '_example.com', type: 'url', value: 'example.com' },
+      {
+        text: 'foo_https://example.com',
+        type: 'url',
+        value: 'https://example.com',
+      },
+      {
+        text: 'example.com/dns_resolver.rs',
+        type: 'url',
+        value: 'example.com/dns_resolver.rs',
+      },
+      {
+        text: 'foo_bar@example.com',
+        type: 'email',
+        value: 'foo_bar@example.com',
+      },
+    ]
+
+    for (const { text, type, value } of testCases) {
+      const links = parseElements(text).filter(el => el.t !== 'text')
+      expect(
+        links.map(el => [el.t, el.v]),
+        text
+      ).to.eql([[type, value]])
+    }
+  })
+
+  it('should not include closing markdown characters in URLs', () => {
+    const url = 'https://example.com/a'
+    const testCases = [
+      ['**', url, '**'],
+      ['*', url, '*'],
+      ['_', url, '_'],
+      ['`', url, '`'],
+      ['~~', url, '~~'],
+      ['_**', url, '**_'],
+      ['**', url, '.**'],
+      ['**', url, '**.'],
+      ['**', 'https://example.com', '**'],
+      ['*', 'example.com/a', '*'],
+      ['_', 'example.com', '_'],
+      ['', url, '…'],
+      ['', 'https://example.com', '…'],
+      ['', `${url}*`, ''],
+      ['', `${url}_`, ''],
+      ['*', `${url}_`, ''],
+      ['', `${url}_(b)`, ''],
+    ] as const
+
+    for (const [before, expectedUrl, after] of testCases) {
+      const text = before + expectedUrl + after
+      const elements = parseElements(text)
+      const urls = elements.filter(el => el.t === 'url')
+      expect(
+        urls.map(el => el.v),
+        text
+      ).to.eql([expectedUrl])
+      expect(urls[0]!.endIndex(), text).to.equal(
+        before.length + expectedUrl.length
+      )
+      expect(elements.map(el => el.v).join('')).to.equal(text)
+    }
+  })
 })
