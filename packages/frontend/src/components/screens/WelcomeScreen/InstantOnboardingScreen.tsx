@@ -25,7 +25,6 @@ import { OpenDialog } from '../../../contexts/DialogContext'
 import ProxyConfiguration from '../../dialogs/ProxyConfiguration'
 import { selectedAccountId } from '../../../ScreenController'
 import { TranslationKey } from '@deltachat-desktop/shared/translationKeyType'
-import SettingsStoreInstance from '../../../stores/settings'
 import type { ContextMenuItem } from '../../ContextMenu'
 import ConfirmationDialog from '../../dialogs/ConfirmationDialog'
 
@@ -202,7 +201,9 @@ export default function InstantOnboardingScreen({
     try {
       await Promise.all([
         isTeamProfile &&
-          SettingsStoreInstance.effect.setCoreSetting('team_profile', '1'),
+          // Not through `SettingsStore`: it is not loaded
+          // as long as the account is unconfigured.
+          BackendRemote.rpc.setConfig(selectedAccountId, 'team_profile', '1'),
         saveDisplayName(),
       ])
       // Automatically create a "chatmail" account
