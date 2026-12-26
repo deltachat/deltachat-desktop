@@ -14,8 +14,16 @@ export type LinkDestination = {
   linkText?: string
 }
 
-function stripLastSlash(url: string): string {
-  return url.endsWith('/') ? url.slice(0, -1) : url
+/**
+ * Get the lowercased part between "//" and the path, without the port.
+ * It includes the user info, because that can be made to look like a host name
+ * followed by a path, as in "https://example.com\u2215login@evil.example".
+ */
+function getAuthority(url: string): string | undefined {
+  return /^[^:/?#]+:\/\/([^/?#]*)/
+    .exec(url)?.[1]
+    ?.toLowerCase()
+    .replace(/:\d*$/, '')
 }
 
 /**
@@ -43,11 +51,10 @@ export function getLinkDestination(
     return null
   }
 
-  // according to https://developer.mozilla.org/docs/Web/API/URL/hostname
-  // domain names will be transformed to punycode automatically
-  // so we just need to check if the original hostname is different
-  // from the punycode one
-  const suspicousUrl = stripLastSlash(url.href) !== stripLastSlash(fullUrl)
+  // `URL` converts host names to punycode, so a difference means that the
+  // link might lead somewhere else than its text suggests.
+  // Paths and queries are ignored, non-ASCII characters are harmless there.
+  const suspicousUrl = getAuthority(url.href) !== getAuthority(fullUrl)
 
   return {
     target: fullUrl,

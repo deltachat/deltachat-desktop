@@ -162,4 +162,36 @@ describe('getLinkDestination', () => {
       expect(destination?.hostname, text).to.equal('example.com')
     }
   })
+
+  it('reports no punycode warning if only other parts get normalized', () => {
+    const cases = [
+      'Example.Com',
+      'HTTPS://EXAMPLE.COM/Foo',
+      'https://example.com/ä/日本語?q=ö#ü',
+      'https://example.com/{id}/x',
+      'http://1.2.3.4:80/x',
+      'https://example.com:8080',
+      'https://user:pw@example.com/x',
+      'mailto:someone@example.com',
+    ]
+    for (const text of cases) {
+      expect(destinationOfSingleUrl(text)?.punycode, text).to.equal(null)
+    }
+  })
+
+  it('reports a warning if the actual host is disguised', () => {
+    const cases = [
+      ['http://2130706433/', '127.0.0.1'],
+      ['https://example.com\\@evil.example', 'example.com'],
+      ['https://example.com\u2215login@evil.example', 'evil.example'],
+      ['https://exam\u200bple.com/x', 'example.com'],
+      ['https://m\u00fcnchen.de:8080/x', 'xn--mnchen-3ya.de'],
+    ] as const
+    for (const [text, hostname] of cases) {
+      expect(
+        destinationOfSingleUrl(text)?.punycode?.ascii_hostname,
+        text
+      ).to.equal(hostname)
+    }
+  })
 })

@@ -41,8 +41,6 @@ export const Link = ({
     ev.preventDefault()
     ev.stopPropagation()
 
-    // must be checked before `punycode`: these URIs have no hostname, and
-    // a false punycode warning is reported for uppercase schemes
     if (isInviteUri(target) || isAccountOrLoginUri(target)) {
       processQr(accountId, target, SCAN_CONTEXT_TYPE.DEFAULT)
       return
