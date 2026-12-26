@@ -3,10 +3,13 @@
 # It stays when the package is removed, "apt purge deltachat-desktop" deletes it.
 # Include: restricts this repository to the deltachat-desktop package
 # (apt 3.1 and newer, older versions ignore it).
+# Architectures: the ones the repository has, otherwise apt also asks it
+# for foreign architectures (e.g. i386) and shows a notice on every update.
 Types: deb
 URIs: https://download.delta.chat/desktop/
 Suites: stable
 Components: main
+Architectures: amd64 arm64
 Include: deltachat-desktop
 Signed-By:
  -----BEGIN PGP PUBLIC KEY BLOCK-----
