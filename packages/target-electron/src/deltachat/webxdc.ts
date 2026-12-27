@@ -88,6 +88,21 @@ const CSP =
   webrtc 'block'"
 
 /**
+ * Only allows connections to the app's own origin.
+ * The policy's default `webrtc=block` is what actually blocks WebRTC
+ * on the browser level: Chromium ignores the CSP `webrtc` directive.
+ *
+ * It doesn't hide host ICE candidates (local IP addresses) from the app,
+ * `setWebRTCIPHandlingPolicy` below takes care of that.
+ *
+ * Responses of the intercepted `https` protocol (see `webRequestHandler`)
+ * are not subject to this policy, so maps.xdc tiles still load.
+ *
+ * see: https://w3c.github.io/connection-allowlists/
+ */
+const CONNECTION_ALLOWLIST = '(response-origin)'
+
+/**
  * Allowed permissions for webxdc applications.
  * https://www.electronjs.org/docs/latest/api/session#sessetpermissioncheckhandlerhandler
  * https://www.electronjs.org/docs/latest/api/session#sessetpermissionrequesthandlerhandler
@@ -1031,7 +1046,8 @@ export default class DCWebxdc {
 
 /**
  * Make sure to only `return makeResponse()` because it sets headers
- * that are important for security, namely `Content-Security-Policy`.
+ * that are important for security, namely `Content-Security-Policy`
+ * and `Connection-Allowlist`.
  * Failing to set CSP might result in the app being able to create
  * an <iframe> with no CSP, e.g. `<iframe src="/no_such_file.lol">`
  * within which they can then do whatever
@@ -1073,6 +1089,7 @@ const makeResponse = ({
     headers.append('Content-Security-Policy', CSP)
     log.debug('standard CSP')
   }
+  headers.append('Connection-Allowlist', CONNECTION_ALLOWLIST)
   // Ensure that the client doesn't try to interpret a file as
   // one with 'application/pdf' mime type and therefore open it
   // in the PDF viewer, see
