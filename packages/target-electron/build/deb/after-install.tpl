@@ -63,17 +63,19 @@ if apparmor_status --enabled > /dev/null 2>&1; then
 fi
 
 # Earlier manual install instructions added our apt repository as
-# deltachat.list or deltachat.sources, with the key in a separate file. Such an
-# entry makes apt refuse all package sources together with ours (different
-# Signed-By). Disable it, as long as ours is in place (the user may have
-# deleted it). Other files are left alone, they may contain other repositories.
+# deltachat-desktop.list, deltachat.list or deltachat.sources, with the key in a
+# separate file. Such an entry makes apt refuse all package sources together
+# with ours (different Signed-By). Disable it, as long as ours is in place (the
+# user may have deleted it). Other files are left alone, they may contain other
+# repositories.
 APT_SOURCES='/etc/apt/sources.list.d/deltachat-desktop.sources'
 if [ "$1" = configure ] && [ -f "$APT_SOURCES" ]; then
-  f='/etc/apt/sources.list.d/deltachat.list'
-  if [ -f "$f" ] && grep -Eq '^[[:space:]]*deb.*download\.delta\.chat/desktop' "$f"; then
-    # keeps a backup as .dpkg-bak, which apt ignores
-    sed -i.dpkg-bak -E "s|^([[:space:]]*deb.*download\.delta\.chat/desktop)|# disabled, replaced by $APT_SOURCES: \1|" "$f" || true
-  fi
+  for f in /etc/apt/sources.list.d/deltachat-desktop.list /etc/apt/sources.list.d/deltachat.list; do
+    if [ -f "$f" ] && grep -Eq '^[[:space:]]*deb.*download\.delta\.chat/desktop' "$f"; then
+      # keeps a backup as .dpkg-bak, which apt ignores
+      sed -i.dpkg-bak -E "s|^([[:space:]]*deb.*download\.delta\.chat/desktop)|# disabled, replaced by $APT_SOURCES: \1|" "$f" || true
+    fi
+  done
   f='/etc/apt/sources.list.d/deltachat.sources'
   # deb822: field names are case-insensitive, values can continue on
   # lines starting with whitespace
