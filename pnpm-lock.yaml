@@ -239,7 +239,7 @@ overrides:
   tar@<8.0.2: ^8.0.2
 
 patchedDependencies:
-  emoji-mart-awesome@3.0.0: 696d6dcdd58af988d4dfa9da7946a2b07c86739639b6eb8e19046f6042730029
+  emoji-mart-awesome@3.0.0: 99ff9e4cd60e6821290b1ee7de7b13fc2833d00f5a1788e0987e719714afa4ab
   react-filerobot-image-editor@5.0.0-beta.159: ded5306135fcf3ed2b1f9b1c61254d8053e7d8368eb24795867a3b7be6e331de
 
 importers:
@@ -326,7 +326,7 @@ importers:
         version: 2.73.0(ws@8.23.1)
       '@emoji-mart-awesome/react':
         specifier: 1.0.0
-        version: 1.0.0(emoji-mart-awesome@3.0.0(patch_hash=696d6dcdd58af988d4dfa9da7946a2b07c86739639b6eb8e19046f6042730029))(react@19.3.1)
+        version: 1.0.0(emoji-mart-awesome@3.0.0(patch_hash=99ff9e4cd60e6821290b1ee7de7b13fc2833d00f5a1788e0987e719714afa4ab))(react@19.3.1)
       '@jcoreio/async-throttle':
         specifier: ^1.6.1
         version: 1.6.1
@@ -341,7 +341,7 @@ importers:
         version: 1.2.1
       emoji-mart-awesome:
         specifier: 3.0.0
-        version: 3.0.0(patch_hash=696d6dcdd58af988d4dfa9da7946a2b07c86739639b6eb8e19046f6042730029)
+        version: 3.0.0(patch_hash=99ff9e4cd60e6821290b1ee7de7b13fc2833d00f5a1788e0987e719714afa4ab)
       filesize:
         specifier: ^10.1.4
         version: 10.1.6
@@ -4469,9 +4469,9 @@ snapshots:
       - supports-color
     optional: true
 
-  '@emoji-mart-awesome/react@1.0.0(emoji-mart-awesome@3.0.0(patch_hash=696d6dcdd58af988d4dfa9da7946a2b07c86739639b6eb8e19046f6042730029))(react@19.3.1)':
+  '@emoji-mart-awesome/react@1.0.0(emoji-mart-awesome@3.0.0(patch_hash=99ff9e4cd60e6821290b1ee7de7b13fc2833d00f5a1788e0987e719714afa4ab))(react@19.3.1)':
     dependencies:
-      emoji-mart-awesome: 3.0.0(patch_hash=696d6dcdd58af988d4dfa9da7946a2b07c86739639b6eb8e19046f6042730029)
+      emoji-mart-awesome: 3.0.0(patch_hash=99ff9e4cd60e6821290b1ee7de7b13fc2833d00f5a1788e0987e719714afa4ab)
       react: 19.3.1
 
   '@emoji-mart/data@1.2.1': {}
@@ -5730,7 +5730,7 @@ snapshots:
 
   emoji-datasource@16.0.0: {}
 
-  emoji-mart-awesome@3.0.0(patch_hash=696d6dcdd58af988d4dfa9da7946a2b07c86739639b6eb8e19046f6042730029): {}
+  emoji-mart-awesome@3.0.0(patch_hash=99ff9e4cd60e6821290b1ee7de7b13fc2833d00f5a1788e0987e719714afa4ab): {}
 
   emoji-regex@8.0.0: {}
 
