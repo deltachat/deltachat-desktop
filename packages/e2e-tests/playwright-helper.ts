@@ -233,6 +233,20 @@ export const getUser = (index: number, existingProfiles: User[]) => {
   return existingProfiles[index]
 }
 
+/** Get a link that sets up a new profile on the test relay when pasted. */
+export async function getAccountCreationLink(): Promise<string> {
+  if (!chatmailServerDomain) {
+    throw new Error('DC_CHATMAIL_DOMAIN env var not set, cannot run tests')
+  }
+  if (isIpAddress(chatmailServerDomain)) {
+    // A bare-IP relay can't be onboarded via DCACCOUNT (core would try the
+    // unresolvable `imap.<ip>`), so we create the account on the relay and
+    // use DCLOGIN url to create the profile
+    return await createAccountOnRelay(chatmailServerDomain)
+  }
+  return `dcaccount:${chatmailServerDomain satisfies string}`
+}
+
 /**
  * create a profile after pasting DCACCOUNT link
  */
@@ -256,18 +270,7 @@ export async function createNewProfile(
   // create a new account
   await page.getByTestId('create-account-button').click()
 
-  if (!chatmailServerDomain) {
-    throw new Error('DC_CHATMAIL_DOMAIN env var not set, cannot run tests')
-  }
-  let dcAccountLink: string
-  if (isIpAddress(chatmailServerDomain)) {
-    // A bare-IP relay can't be onboarded via DCACCOUNT (core would try the
-    // unresolvable `imap.<ip>`), so we create the account on the relay and
-    // use DCLOGIN url to create the profile
-    dcAccountLink = await createAccountOnRelay(chatmailServerDomain)
-  } else {
-    dcAccountLink = `dcaccount:${chatmailServerDomain satisfies string}`
-  }
+  const dcAccountLink = await getAccountCreationLink()
   await writeClipboard(dcAccountLink)
   await clickThroughTestIds(page, ['scan-qr-login', 'paste'])
 
