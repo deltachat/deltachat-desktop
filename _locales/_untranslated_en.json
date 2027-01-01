@@ -71,9 +71,6 @@
   "accounts_list_item_menu_label": {
     "message": "Actions with Profile"
   },
-  "prevent_dialog_spam_checkbox": {
-    "message": "Don't allow the app to open this dialog again"
-  },
   "react_more_emojis": {
     "message": "More emojis..."
   },
