@@ -26,25 +26,90 @@ function generateLogFileName(logsDir: string) {
   return join(logsDir, fileName)
 }
 
-type CreateLogHandlerOptions = {
-  onWriteError?: (err: Error, logFilePath: string) => void
+function formatLine(
+  timestamp: string,
+  channel: string,
+  level: string,
+  values: any[]
+) {
+  const line = [timestamp, fillString(channel, 22), level].concat(
+    values.map(value => {
+      try {
+        return JSON.stringify(value)
+      } catch {
+        return '[unserializable]'
+      }
+    })
+  )
+  return `${line.join('\t')}\n`
 }
 
-export function createLogHandler(
-  logsDir: string,
-  options: CreateLogHandlerOptions = {}
-) {
+const RETRY_INTERVAL_MS = 10_000
+
+/**
+ * Never throws or emits unhandled errors when the logfile can't be written.
+ *
+ * A failed write (e.g. disk full) destroys the underlying stream.
+ * Lines logged until `RETRY_INTERVAL_MS` has passed are dropped,
+ * then the file is reopened in append mode,
+ * so logging resumes once the problem is resolved.
+ */
+export function createLogHandler(logsDir: string) {
   const fileName = generateLogFileName(logsDir)
-  const stream = createWriteStream(fileName, { flags: 'w' })
-  let writeErrorReported = false
-  stream.on('error', err => {
-    if (!writeErrorReported) {
-      writeErrorReported = true
-      options.onWriteError?.(err, fileName)
+  let failedAt: number | null = null
+  let droppedLines = 0
+  let ended = false
+
+  const open = (flags: 'w' | 'a') => {
+    const newStream = createWriteStream(fileName, { flags })
+    newStream.on('error', err => {
+      if (failedAt === null) {
+        // eslint-disable-next-line no-console
+        console.error(
+          `Failed to write to logfile (${fileName}), retrying in ${RETRY_INTERVAL_MS}ms:`,
+          err.message
+        )
+      }
+      failedAt = Date.now()
+    })
+    return newStream
+  }
+
+  let stream = open('w')
+
+  const write = (line: string) => {
+    if (failedAt !== null) {
+      if (Date.now() - failedAt < RETRY_INTERVAL_MS) {
+        droppedLines++
+        return
+      }
+      failedAt = null
+      stream = open('a')
+      // Lines that were buffered in the stream when it failed are lost
+      // without being counted, hence "at least".
+      // The leading newline terminates a line that was only partially written.
+      const reported = droppedLines
+      stream.write(
+        '\n' +
+          formatLine(new Date().toISOString(), 'logger', 'WARNING', [
+            [],
+            `Could not write to logfile, at least ${reported} log lines were dropped`,
+          ]),
+        err => {
+          if (!err) {
+            droppedLines -= reported
+          }
+        }
+      )
     }
-    // eslint-disable-next-line no-console
-    console.error('Log file write error:', err.message)
-  })
+    if (stream.destroyed) {
+      // a write failed, the 'error' event is about to be emitted
+      droppedLines++
+      return
+    }
+    stream.write(line)
+  }
+
   // eslint-disable-next-line no-console
   console.log(`Logfile: ${fileName}`)
   return {
@@ -61,19 +126,13 @@ export function createLogHandler(
       stacktrace: any[],
       ...args: any[]
     ) => {
-      const timestamp = new Date().toISOString()
-      let line = [timestamp, fillString(channel, 22), level]
-      line = line.concat(
-        [stacktrace, ...args].map(value => {
-          try {
-            return JSON.stringify(value)
-          } catch {
-            return '[unserializable]'
-          }
-        })
-      )
-      if (stream.writable) {
-        stream.write(`${line.join('\t')}\n`)
+      if (!ended) {
+        write(
+          formatLine(new Date().toISOString(), channel, level, [
+            stacktrace,
+            ...args,
+          ])
+        )
       } else {
         // eslint-disable-next-line no-console
         console.warn('tried to log something after logger shut down', {
@@ -84,7 +143,10 @@ export function createLogHandler(
         })
       }
     }) as LogHandlerFunction,
-    end: () => stream.end(),
+    end: () => {
+      ended = true
+      stream.end()
+    },
     logFilePath: () => fileName,
   }
 }

@@ -118,15 +118,7 @@ import {
   cleanupLogFolder,
   createLogHandler,
 } from '@deltachat-desktop/shared/log-handler.js'
-const logHandler = createLogHandler(getLogsPath(), {
-  onWriteError: (err, logFilePath) => {
-    // Trigger our `uncaughtException` listener.
-    throw new Error(
-      `Failed to write to logfile (${logFilePath}): ${err.message}`,
-      { cause: err }
-    )
-  },
-})
+const logHandler = createLogHandler(getLogsPath())
 import { getLogger, setLogHandler } from '@deltachat-desktop/shared/logger.js'
 const log = getLogger('main/index')
 setLogHandler(logHandler.log, rc)
